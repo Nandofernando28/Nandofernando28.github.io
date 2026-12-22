@@ -1,0 +1,105 @@
+---
+import { localePath, ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  current: 'home' | 'lab';
+  class?: string;
+  [attr: `data-${string}`]: string | undefined;
+}
+
+const { lang, current, class: className, ...rest } = Astro.props;
+const t = ui[lang];
+const home = localePath(lang, '/');
+const currentPath = current === 'home' ? '/' : '/lab';
+
+const links = [
+  { label: t.navWork, href: `${home}#work`, active: current === 'home' },
+  { label: t.navAbout, href: `${home}#about`, active: false },
+  { label: t.navCertificates, href: localePath(lang, '/lab'), active: current === 'lab' },
+];
+const languages: Lang[] = ['es', 'en'];
+---
+
+<header class:list={['border-b border-[var(--color-line)]', className]} {...rest}>
+  <!-- En móvil la navegación pasa a una segunda fila; desde sm, rejilla de 12 columnas -->
+  <div class="container-jmr flex flex-wrap items-center justify-between gap-y-7 py-vw-16 sm:grid sm:grid-cols-12 sm:gap-x-[var(--gutter)]">
+    <!-- Logo Col 1-3 (Isotipo N. de logo-kit/svg/mark-transparent-dark-bg.svg) -->
+    <a
+      href={home}
+      aria-label="N. — Fernando Morán"
+      class="hit-area pointer-events-auto no-underline sm:col-start-1 sm:col-end-4 inline-flex items-center w-fit text-[var(--color-ink)]"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="12.5 16 41.25 36.25"
+        class="h-5 sm:h-[22px] w-auto block"
+        aria-hidden="true"
+      >
+        <polygon
+          points="12.5,16 21.5,16 34.5,38.32 34.5,16 41.5,16 41.5,52 32.5,52 19.5,29.68 19.5,52 12.5,52"
+          fill="#f9fafb"></polygon>
+        <circle cx="49" cy="47.5" r="4.75" fill="#C4452F"></circle>
+      </svg>
+    </a>
+
+    <!-- Nav Col 4-10 -->
+    <nav class="order-last w-full justify-between sm:order-none sm:w-auto sm:justify-start sm:col-[4/10] sm:row-start-1 nav-main-cell flex items-center gap-vw-15">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={link.active ? 'page' : undefined}
+          class:list={[
+            'hit-area t-ui pointer-events-auto no-underline link-sweep',
+            link.active ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Contacto + idioma Col 10-12 -->
+    <div class="flex items-center gap-vw-15 sm:col-[10/13] sm:row-start-1 sm:justify-self-end whitespace-nowrap">
+      <a href="#contact" class="hit-area t-ui pointer-events-auto no-underline text-[var(--color-ink)]">
+        <span class="link-relay">{t.navContact}</span>
+      </a>
+      <div role="group" aria-label={t.languageGroup} class="t-ui flex items-center gap-2">
+        {languages.map((code, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true" class="text-[var(--color-muted)]">/</span>}
+            <a
+              href={localePath(code, currentPath)}
+              hreflang={code}
+              lang={code}
+              data-set-lang={code}
+              aria-current={code === lang ? 'true' : undefined}
+              style="--hit-w: 24px"
+              class:list={[
+                'hit-area pointer-events-auto no-underline link-sweep',
+                code === lang ? 'text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]',
+              ]}
+            >
+              {code.toUpperCase()}
+            </a>
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  // El destino lleva ?lang (lo guarda el script de <head>) y el hash actual. Se ajusta al
+  // interactuar para que valga también con clic central y "abrir en pestaña nueva"
+  document.querySelectorAll('a[data-set-lang]').forEach(function (a) {
+    var base = a.getAttribute('href');
+    var code = a.getAttribute('data-set-lang');
+    function setTarget() {
+      a.setAttribute('href', base + '?lang=' + code + location.hash);
+    }
+    ['pointerdown', 'click', 'contextmenu'].forEach(function (type) {
+      a.addEventListener(type, setTarget);
+    });
+  });
+</script>

@@ -6,7 +6,6 @@ export interface SiteConfig {
     github: string;
     linkedin: string;
     cv: string;
-    lab: string;
   };
 }
 
@@ -17,7 +16,6 @@ export const siteConfig: SiteConfig = {
   links: {
     github: "https://github.com/Nandofernando28",
     linkedin: "https://www.linkedin.com/in/fernando-mor%C3%A1n",
-    cv: "/cv-fernando-moran.pdf",
-    lab: "/lab"
+    cv: "/cv-fernando-moran.pdf"
   }
 };

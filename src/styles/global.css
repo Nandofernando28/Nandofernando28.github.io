@@ -3,7 +3,7 @@
 @theme {
   --color-jmr-bg: #343131;
   --color-jmr-ink: #f9fafb;
-  --color-jmr-muted: #979595;
+  --color-jmr-muted: #b5b3b3;
   --color-jmr-line: #4a4747;
   
   --font-display: "neue-haas-grotesk-display", 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -19,7 +19,8 @@
      ========================================= */
   --color-bg: #343131;
   --color-ink: #f9fafb;
-  --color-muted: #979595;
+  --color-muted: #b5b3b3;
+  --color-surface: #282626;
   --color-line: #4a4747;
   --color-accent: #C4452F;
 
@@ -32,7 +33,7 @@
   --project-c2: #2F7D4F; /* Verde Bosque */
   --project-c3: #C98A2B; /* Mostaza Cálida */
   --project-c4: #3A52A8; /* Azul Cobalto */
-  --project-c5: #1F8A93; /* Cian Petróleo */
+  --project-c5: #1A7A82; /* Cian Petróleo */
 
   /* =========================================
      SISTEMA PROPORCIONAL DE VIEWPORT (1728px Base)
@@ -92,8 +93,10 @@
      CURVAS DE ANIMACIÓN (Relay & Reveal Easing)
      ========================================= */
   --relay-ease: cubic-bezier(0.625, 0.05, 0, 1);
-  --relay-t: 0.735s;
-  --relay-wait: 0.5s;
+  --relay-t: 0.3s;
+  --relay-wait: 0.1s;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --panel-ease: cubic-bezier(0.8, 0, 0.17, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -144,6 +147,35 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Anillo de foco doble: visible sobre el fondo oscuro y sobre certificados blancos */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-bg);
+}
+
+/* Amplía la zona pulsable sin mover el diseño (no usar en elementos con posición absoluta) */
+.hit-area {
+  position: relative;
+}
+
+.hit-area::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 24px);
+  height: 24px;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .hit-area::after {
+    width: max(100%, var(--hit-w, 44px));
+    height: 44px;
+  }
 }
 
 /* Superficie clara (.surface-light) */
@@ -258,9 +290,6 @@ body {
    PUNTO 2: ANIMACIÓN LINK RELAY & LINK SWEEP
    ========================================= */
 .link-relay {
-  --relay-t: 0.735s;
-  --relay-ease: cubic-bezier(0.625, 0.05, 0, 1);
-  --relay-wait: 0.5s;
   text-decoration: none;
   position: relative;
   display: inline-block;
@@ -316,20 +345,33 @@ body {
   }
 }
 
-/* Enlaces con barrido horizontal (.link-sweep / .nav-link-hover) */
-.link-sweep,
-.nav-link-hover {
+/* Enlaces con barrido horizontal (.link-sweep) */
+.link-sweep {
   background-image: linear-gradient(currentColor, currentColor);
   background-position: 100% 100%;
   background-repeat: no-repeat;
   background-size: 0% 1px;
-  transition: background-size 0.3s ease-in-out, color 0.2s ease;
+  transition: background-size 200ms var(--ease-out-strong), color 0.2s ease;
 }
 
-.link-sweep:hover,
-.nav-link-hover:hover {
-  background-position: 0 100%;
-  background-size: 100% 1px;
+@media (hover: hover) and (pointer: fine) {
+  .link-sweep:hover {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
+
+/* Botones sólidos o con borde: respuesta al pulsar */
+.btn-press {
+  transition:
+    transform 160ms var(--ease-out-strong),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
 }
 
 /* =========================================
@@ -345,9 +387,8 @@ body {
 .home-reveal-inner {
   display: block;
   transform: translateY(115%);
-  animation: homeRevealSlide 1s var(--reveal-ease) forwards;
-  animation-delay: var(--reveal-delay, 0s);
-  will-change: transform;
+  animation: homeRevealSlide 0.6s var(--reveal-ease) forwards;
+  animation-delay: calc(var(--reveal-delay, 0s) * 0.5);
 }
 
 @keyframes homeRevealSlide {
@@ -361,14 +402,14 @@ body {
 
 .emerge-shape {
   transform: translateY(105%);
-  animation: homeRevealSlide 0.85s var(--reveal-ease) forwards;
-  animation-delay: var(--reveal-delay, 0.12s);
-  will-change: transform;
+  animation: homeRevealSlide 0.6s var(--reveal-ease) forwards;
+  animation-delay: calc(var(--reveal-delay, 0.12s) * 0.5);
 }
 
 .reveal-dot {
-  transform: scale(0);
-  animation: revealScaleDot 0.9s var(--reveal-ease) forwards;
+  transform: scale(0.9);
+  opacity: 0;
+  animation: revealScaleDot 0.4s var(--reveal-ease) forwards;
   animation-delay: 0.08s;
 }
 
@@ -381,10 +422,12 @@ html[data-loader-active] .reveal-dot {
 
 @keyframes revealScaleDot {
   0% {
-    transform: scale(0);
+    transform: scale(0.9);
+    opacity: 0;
   }
   100% {
     transform: scale(1);
+    opacity: 1;
   }
 }
 
@@ -393,6 +436,38 @@ html[data-loader-active] .reveal-dot {
    ========================================= */
 .hover-pill-marquee {
   animation: 10s linear infinite hover-pill-marquee;
+  animation-play-state: paused;
+}
+
+/* Las duraciones base son las de salida; [data-visible], las de entrada */
+.hover-pill-bg {
+  transform: scale(0.92);
+  opacity: 0;
+  transition:
+    transform 120ms var(--ease-out-strong),
+    opacity 120ms var(--ease-out-strong);
+}
+
+.hover-pill-marquee {
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out-strong);
+}
+
+[data-visible] .hover-pill-bg {
+  transform: scale(1);
+  opacity: 1;
+  transition-duration: 180ms;
+}
+
+[data-visible] .hover-pill-marquee {
+  opacity: 1;
+  transition-duration: 180ms;
+  animation-play-state: running;
+}
+
+/* Carrusel: cada tarjeta se calcula y pinta aislada */
+.gallery-plane {
+  contain: layout paint;
 }
 
 @keyframes hover-pill-marquee {
@@ -412,46 +487,56 @@ html[data-loader-active] .reveal-dot {
     animation: none !important;
     transform: none !important;
   }
+
+  .home-reveal-inner,
+  .emerge-shape,
+  .reveal-dot {
+    opacity: 1;
+  }
+
+  .hover-pill-bg {
+    transform: none;
+    transition-property: opacity;
+  }
+
+  .btn-press {
+    transition-property: color, background-color, border-color;
+  }
+
+  .btn-press:active {
+    transform: none;
+  }
+
+  .link-relay::before,
+  .link-relay::after {
+    animation: none !important;
+  }
+
+  .link-sweep {
+    transition: none;
+  }
 }
 
 /* =========================================
-   PUNTO 4: LAB PANEL & SCRIM ANIMATIONS (/lab)
+   BARRAS DE DESPLAZAMIENTO VISIBLES (panel lateral y lista de /lab)
    ========================================= */
-@keyframes lab-panel-in {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(0);
-  }
+.dialog-body,
+#lab-cert-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  -ms-overflow-style: auto;
 }
 
-@keyframes lab-sheet-in {
-  0% {
-    transform: translateY(100%);
-  }
-  100% {
-    transform: translateY(0);
-  }
+.dialog-body::-webkit-scrollbar,
+#lab-cert-list::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
 }
 
-@keyframes lab-scrim-in {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.lab-panel {
-  --lab-panel-entry: lab-panel-in;
-}
-
-@media (orientation: portrait) {
-  .lab-panel {
-    --lab-panel-entry: lab-sheet-in;
-  }
+.dialog-body::-webkit-scrollbar-thumb,
+#lab-cert-list::-webkit-scrollbar-thumb {
+  background-color: var(--color-line);
 }
 
 /* =========================================
@@ -462,27 +547,10 @@ html[data-loader-active] .reveal-dot {
   opacity: 1;
   mix-blend-mode: hard-light;
   pointer-events: none;
-  will-change: transform;
   background-image: url(/bg-grain.png);
   background-position: 0 0;
   background-repeat: repeat;
   background-size: auto;
-  width: 200%;
-  height: 200vh;
-  animation: 0.5s steps(10, end) infinite grain;
   position: fixed;
-  inset: -50% 0% 0% -50%;
-}
-
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, 5%); }
-  20% { transform: translate(3%, -10%); }
-  30% { transform: translate(-2%, -15%); }
-  40% { transform: translate(-3%, -9%); }
-  50% { transform: translate(12%, 9%); }
-  60% { transform: translate(9%, -4%); }
-  70% { transform: translate(-1%, 1%); }
-  80% { transform: translate(1%, -7%); }
-  90% { transform: translate(-7%, 1%); }
+  inset: 0;
 }

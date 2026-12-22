@@ -1,51 +1,45 @@
 ---
 import { siteConfig } from '../data/site';
+import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
-  id?: string;
+  lang: Lang;
+  id: string;
   class?: string;
-  isDarkTheme?: boolean;
 }
 
-const {
-  id = "drawer-content-contact",
-  class: className = "hidden",
-  isDarkTheme = false
-} = Astro.props;
+const { lang, id, class: className } = Astro.props;
+const t = ui[lang];
 
-const titleClass = isDarkTheme ? "text-[#f9fafb]" : "text-[var(--color-ink)]";
-const mutedClass = isDarkTheme ? "text-[#b5b3b3]" : "text-[var(--color-muted)]";
-const borderClass = isDarkTheme ? "border-[#4a4747]" : "border-[var(--color-line)]";
-const linkClass = isDarkTheme ? "text-[#f9fafb]" : "text-[var(--color-ink)]";
 ---
 
 <div id={id} class:list={["space-y-6", className]}>
-  <h2 class:list={["text-3xl sm:text-4xl font-bold tracking-tight m-0", titleClass]}>
-    Let's work together.
+  <h2 id={`${id}-title`} class="text-3xl sm:text-4xl font-bold tracking-tight m-0 text-[var(--color-ink)]">
+    {t.contactHeading}
   </h2>
-  <p class:list={["text-sm leading-relaxed", mutedClass]}>
-    Disponible para oportunidades de desarrollo Full-Stack, pasantías de ingeniería de software y proyectos web a medida.
+  <p class="text-sm leading-relaxed text-[var(--color-muted)]">
+    {t.contactText}
   </p>
 
-  <div class:list={["space-y-4 pt-4 border-t text-sm", borderClass]}>
+  <div class="space-y-4 pt-4 border-t border-[var(--color-line)] text-sm">
     <div class="flex flex-col">
-      <span class:list={["text-xs font-mono uppercase", mutedClass]}>Email</span>
+      <span class="text-xs font-mono uppercase text-[var(--color-muted)]">{t.email}</span>
       <a
         href={`mailto:${siteConfig.email}`}
-        class:list={["text-lg font-semibold no-underline link-sweep w-fit", linkClass]}
+        class="hit-area text-lg font-semibold no-underline link-sweep w-fit text-[var(--color-ink)]"
       >
         {siteConfig.email}
       </a>
     </div>
 
     <div class="flex flex-col">
-      <span class:list={["text-xs font-mono uppercase", mutedClass]}>Perfiles y CV</span>
-      <div class="flex flex-wrap items-center gap-5 mt-1">
+      <span class="text-xs font-mono uppercase text-[var(--color-muted)]">{t.profilesAndCv}</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-7 mt-1">
         <a
           href={siteConfig.links.github}
           target="_blank"
           rel="noreferrer"
-          class:list={["no-underline", linkClass]}
+          class="hit-area no-underline text-[var(--color-ink)]"
         >
           <span class="link-relay">GitHub</span>
         </a>
@@ -53,7 +47,7 @@ const linkClass = isDarkTheme ? "text-[#f9fafb]" : "text-[var(--color-ink)]";
           href={siteConfig.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          class:list={["no-underline", linkClass]}
+          class="hit-area no-underline text-[var(--color-ink)]"
         >
           <span class="link-relay">LinkedIn</span>
         </a>
@@ -61,9 +55,9 @@ const linkClass = isDarkTheme ? "text-[#f9fafb]" : "text-[var(--color-ink)]";
           href={siteConfig.links.cv}
           target="_blank"
           rel="noreferrer"
-          class:list={["no-underline", linkClass]}
+          class="hit-area no-underline text-[var(--color-ink)]"
         >
-          <span class="link-relay">Descargar CV</span>
+          <span class="link-relay">{t.downloadCv}</span>
         </a>
       </div>
     </div>

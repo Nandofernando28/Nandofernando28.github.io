@@ -1,26 +1,72 @@
 ---
 import '../styles/global.css';
+import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  lang?: Lang;
+  /** La 404 lleva ambos idiomas en el marcado y elige uno en el navegador. */
+  notFound?: boolean;
 }
 
 const {
-  title = "Creative Engineer & Full-Stack Developer | Fernando Morán",
-  description = "Fernando Morán es un desarrollador full-stack e ingeniero en ciencias de la computación enfocado en crear sistemas con precisión.",
-  noindex = false
+  lang = 'es',
+  title = ui[lang].homeTitle,
+  description = ui[lang].homeDescription,
+  noindex = false,
+  notFound = false
 } = Astro.props;
+const t = ui[lang];
+const ogLocales: Record<Lang, string> = { es: 'es_EC', en: 'en_US' };
+const otherLang: Lang = lang === 'es' ? 'en' : 'es';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-preview.png', Astro.site);
+// Misma forma de URL que la canonical, con y sin el prefijo /en
+const esPath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const esURL = new URL(esPath, Astro.site);
+const enURL = new URL(`/en${esPath}`, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
+    {!notFound && (
+      <script is:inline>
+        // ?lang=es|en guarda la elección. Si se eligió inglés, las rutas en español llevan a /en
+        (function () {
+          function redirectIfEnglish() {
+            try {
+              var path = location.pathname;
+              if (localStorage.getItem('nando_lang') === 'en' && !/^\/en(\/|$)/.test(path)) {
+                window.__langRedirect = true;
+                location.replace('/en' + path + location.search + location.hash);
+              }
+            } catch (_) {}
+          }
+
+          var url = new URL(location.href);
+          var chosen = url.searchParams.get('lang');
+          if (chosen === 'es' || chosen === 'en') {
+            try {
+              localStorage.setItem('nando_lang', chosen);
+            } catch (_) {}
+            url.searchParams.delete('lang');
+            history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+          }
+          // Con ?lang=es no se redirige aunque localStorage falle
+          if (chosen !== 'es') redirectIfEnglish();
+
+          // Al volver desde la caché de atrás/adelante se comprueba de nuevo
+          window.addEventListener('pageshow', function (e) {
+            if (e.persisted) redirectIfEnglish();
+          });
+        })();
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Favicons & Web App Manifest (logo-kit) -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -36,6 +82,29 @@ const ogImage = new URL('/og-preview.png', Astro.site);
     <meta name="description" content={description} />
     <meta name="author" content="Fernando Morán" />
     <title>{title}</title>
+    {notFound && (
+      <script is:inline define:vars={{ enTitle: ui.en.notFoundTitle }}>
+        (function () {
+          var english = /^\/en(\/|$)/.test(location.pathname);
+          if (!english) {
+            try {
+              english = localStorage.getItem('nando_lang') === 'en';
+            } catch (_) {}
+          }
+          if (english) {
+            document.documentElement.lang = 'en';
+            document.title = enTitle;
+          }
+        })();
+      </script>
+    )}
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="es" href={esURL.href} />
+        <link rel="alternate" hreflang="en" href={enURL.href} />
+        <link rel="alternate" hreflang="x-default" href={esURL.href} />
+      </>
+    )}
     {noindex
       ? <meta name="robots" content="noindex" />
       : <link rel="canonical" href={canonicalURL.href} />}
@@ -44,7 +113,8 @@ const ogImage = new URL('/og-preview.png', Astro.site);
 
     <!-- Open Graph / LinkedIn / WhatsApp / Discord -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_EC" />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    <meta property="og:locale:alternate" content={ogLocales[otherLang]} />
     <meta property="og:site_name" content="Fernando Morán — Portfolio" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -76,7 +146,7 @@ const ogImage = new URL('/og-preview.png', Astro.site);
     <div class="background-grain" aria-hidden="true"></div>
 
     <!-- Loader de Construcción en Pantalla Completa (logo-kit/loader/loader-construction-fullscreen.html) -->
-    <div id="loader" role="status" aria-label="Cargando">
+    <div id="loader" role="status" aria-label={t.loading}>
       <div class="stage">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <defs>
@@ -86,54 +156,61 @@ const ogImage = new URL('/og-preview.png', Astro.site);
             </clipPath>
           </defs>
           <g class="guides">
-            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.00s" x1="12.5" y1="-1400" x2="12.5" y2="1464" />
-            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.04s" x1="19.5" y1="-1400" x2="19.5" y2="1464" />
-            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.08s" x1="34.5" y1="-1400" x2="34.5" y2="1464" />
-            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.12s" x1="41.5" y1="-1400" x2="41.5" y2="1464" />
-            <line class="ln cons" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.16s" x1="-1400" y1="16" x2="1464" y2="16" />
-            <line class="ln cons" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.20s" x1="-1400" y1="52" x2="1464" y2="52" />
-            <line class="ln faint" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.24s" x1="-1400" y1="29.7" x2="1464" y2="29.7" />
-            <line class="ln faint" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.28s" x1="-1400" y1="38.3" x2="1464" y2="38.3" />
-            <line class="ln axis" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.32s" x1="32" y1="-1400" x2="32" y2="1464" />
-            <line class="ln axis" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.32s" x1="-1400" y1="32" x2="1464" y2="32" />
-            <line class="ln cons" style="--o1:0 0;--o2:100% 100%;animation-delay:0.32s" x1="-803.971" y1="-1400" x2="865.626" y2="1464" />
-            <line class="ln cons" style="--o1:0 0;--o2:100% 100%;animation-delay:0.37s" x1="-813.957" y1="-1400" x2="855.639" y2="1464" />
-            <line class="ln orig" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.45s" x1="49" y1="-1400" x2="49" y2="1464" />
-            <line class="ln orig" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.45s" x1="-1400" y1="47.5" x2="1464" y2="47.5" />
+            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0s" x1="12.5" y1="-1400" x2="12.5" y2="1464" />
+            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.0152s" x1="19.5" y1="-1400" x2="19.5" y2="1464" />
+            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.0303s" x1="34.5" y1="-1400" x2="34.5" y2="1464" />
+            <line class="ln cons" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.0457s" x1="41.5" y1="-1400" x2="41.5" y2="1464" />
+            <line class="ln cons" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.0609s" x1="-1400" y1="16" x2="1464" y2="16" />
+            <line class="ln cons" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.0761s" x1="-1400" y1="52" x2="1464" y2="52" />
+            <line class="ln faint" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.0912s" x1="-1400" y1="29.7" x2="1464" y2="29.7" />
+            <line class="ln faint" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.1066s" x1="-1400" y1="38.3" x2="1464" y2="38.3" />
+            <line class="ln axis" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.1218s" x1="32" y1="-1400" x2="32" y2="1464" />
+            <line class="ln axis" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.1218s" x1="-1400" y1="32" x2="1464" y2="32" />
+            <line class="ln cons" style="--o1:0 0;--o2:100% 100%;animation-delay:0.1218s" x1="-803.971" y1="-1400" x2="865.626" y2="1464" />
+            <line class="ln cons" style="--o1:0 0;--o2:100% 100%;animation-delay:0.1407s" x1="-813.957" y1="-1400" x2="855.639" y2="1464" />
+            <line class="ln orig" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.1713s" x1="49" y1="-1400" x2="49" y2="1464" />
+            <line class="ln orig" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.1713s" x1="-1400" y1="47.5" x2="1464" y2="47.5" />
           </g>
           <rect class="frame" width="64" height="64" rx="14" />
           <g clip-path="url(#loader-clip-n)">
             <path class="trace" d="M16 58V10L41 58V10" fill="none" stroke="#f9fafb" stroke-width="14" />
           </g>
           <g class="outline">
-            <line class="ol" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.00s" x1="12.5" y1="16" x2="21.5" y2="16" />
-            <line class="ol" style="--o1:0 0;--o2:100% 100%;animation-delay:0.05s" x1="21.5" y1="16" x2="34.5" y2="38.3" />
-            <line class="ol" style="--o1:50% 100%;--o2:50% 0;animation-delay:0.10s" x1="34.5" y1="38.3" x2="34.5" y2="16" />
-            <line class="ol" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.15s" x1="34.5" y1="16" x2="41.5" y2="16" />
-            <line class="ol" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.20s" x1="41.5" y1="16" x2="41.5" y2="52" />
-            <line class="ol" style="--o1:100% 50%;--o2:0 50%;animation-delay:0.25s" x1="41.5" y1="52" x2="32.5" y2="52" />
-            <line class="ol" style="--o1:100% 100%;--o2:0 0;animation-delay:0.30s" x1="32.5" y1="52" x2="19.5" y2="29.7" />
-            <line class="ol" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.35s" x1="19.5" y1="29.7" x2="19.5" y2="52" />
-            <line class="ol" style="--o1:100% 50%;--o2:0 50%;animation-delay:0.40s" x1="19.5" y1="52" x2="12.5" y2="52" />
-            <line class="ol" style="--o1:50% 100%;--o2:50% 0;animation-delay:0.45s" x1="12.5" y1="52" x2="12.5" y2="16" />
+            <line class="ol" style="--o1:0 50%;--o2:100% 50%;animation-delay:0s" x1="12.5" y1="16" x2="21.5" y2="16" />
+            <line class="ol" style="--o1:0 0;--o2:100% 100%;animation-delay:0.0191s" x1="21.5" y1="16" x2="34.5" y2="38.3" />
+            <line class="ol" style="--o1:50% 100%;--o2:50% 0;animation-delay:0.038s" x1="34.5" y1="38.3" x2="34.5" y2="16" />
+            <line class="ol" style="--o1:0 50%;--o2:100% 50%;animation-delay:0.0572s" x1="34.5" y1="16" x2="41.5" y2="16" />
+            <line class="ol" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.0761s" x1="41.5" y1="16" x2="41.5" y2="52" />
+            <line class="ol" style="--o1:100% 50%;--o2:0 50%;animation-delay:0.0952s" x1="41.5" y1="52" x2="32.5" y2="52" />
+            <line class="ol" style="--o1:100% 100%;--o2:0 0;animation-delay:0.1141s" x1="32.5" y1="52" x2="19.5" y2="29.7" />
+            <line class="ol" style="--o1:50% 0;--o2:50% 100%;animation-delay:0.1332s" x1="19.5" y1="29.7" x2="19.5" y2="52" />
+            <line class="ol" style="--o1:100% 50%;--o2:0 50%;animation-delay:0.1521s" x1="19.5" y1="52" x2="12.5" y2="52" />
+            <line class="ol" style="--o1:50% 100%;--o2:50% 0;animation-delay:0.1713s" x1="12.5" y1="52" x2="12.5" y2="16" />
           </g>
-          <rect class="nd" x="11.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.00s" />
-          <rect class="nd" x="20.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.05s" />
-          <rect class="nd" x="33.2" y="37" width="2.6" height="2.6" style="animation-delay:0.10s" />
-          <rect class="nd" x="33.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.15s" />
-          <rect class="nd" x="40.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.20s" />
-          <rect class="nd" x="40.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.25s" />
-          <rect class="nd" x="31.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.30s" />
-          <rect class="nd" x="18.2" y="28.4" width="2.6" height="2.6" style="animation-delay:0.35s" />
-          <rect class="nd" x="18.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.40s" />
-          <rect class="nd" x="11.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.45s" />
+          <rect class="nd" x="11.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0s" />
+          <rect class="nd" x="20.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.0191s" />
+          <rect class="nd" x="33.2" y="37" width="2.6" height="2.6" style="animation-delay:0.038s" />
+          <rect class="nd" x="33.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.0572s" />
+          <rect class="nd" x="40.2" y="14.7" width="2.6" height="2.6" style="animation-delay:0.0761s" />
+          <rect class="nd" x="40.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.0952s" />
+          <rect class="nd" x="31.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.1141s" />
+          <rect class="nd" x="18.2" y="28.4" width="2.6" height="2.6" style="animation-delay:0.1332s" />
+          <rect class="nd" x="18.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.1521s" />
+          <rect class="nd" x="11.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.1713s" />
           <circle class="ring" cx="49" cy="47.5" r="4.75" />
           <circle class="dot" cx="49" cy="47.5" r="4.75" fill="#C4452F" stroke="none" />
         </svg>
       </div>
       <span class="meta tl">N.</span>
       <span class="meta tr">01 // 01</span>
-      <span class="meta bl">Cargando</span>
+      {notFound ? (
+        <span class="meta bl">
+          <span data-lang="es">{ui.es.loading}</span>
+          <span data-lang="en">{ui.en.loading}</span>
+        </span>
+      ) : (
+        <span class="meta bl">{t.loading}</span>
+      )}
       <span class="meta br" id="pct">000</span>
     </div>
 
@@ -141,19 +218,30 @@ const ogImage = new URL('/og-preview.png', Astro.site);
       (function () {
         var L = document.getElementById('loader');
         var el = document.getElementById('pct');
-        var navEntry =
-          typeof performance !== 'undefined' && performance.getEntriesByType
-            ? performance.getEntriesByType('navigation')[0]
-            : null;
-        var isReload = navEntry ? navEntry.type === 'reload' : false;
+        // Ejecuta fn ya, o una sola vez cuando termine el loader
+        window.whenLoaderDone = function (fn) {
+          if (window.__portfolioLoaderDone) fn();
+          else window.addEventListener('portfolio:loader-done', function () { fn(); }, { once: true });
+        };
+        // Se va a redirigir: no marcar el loader como visto
+        if (window.__langRedirect) {
+          // Respaldo por si la redirección no llega a completarse
+          setTimeout(function () {
+            if (L) L.classList.add('skip');
+            window.__portfolioLoaderDone = true;
+            window.dispatchEvent(new CustomEvent('portfolio:loader-done'));
+          }, 4000);
+          return;
+        }
+        if (L && document.documentElement.lang === 'en') L.setAttribute('aria-label', 'Loading');
         var seenInSession = false;
         try {
           seenInSession = sessionStorage.getItem('nando_loader_seen') === '1';
         } catch (_) {}
+        // Con movimiento reducido se trata como ya visto
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        var shouldShowLoader = !seenInSession || isReload;
-
-        if (!shouldShowLoader) {
+        if (seenInSession || reduceMotion) {
           if (L) L.classList.add('skip');
           window.__portfolioLoaderDone = true;
           return;
@@ -165,39 +253,52 @@ const ogImage = new URL('/og-preview.png', Astro.site);
 
         document.documentElement.setAttribute('data-loader-active', '');
 
+        // Contador 1650 ms + espera 100 ms + fundido 250 ms = 2000 ms
         var t0 = performance.now();
-        var D = 3400;
+        var D = 1650;
+        var counterRaf = null;
         function ease(x) {
           return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
         }
         function tick(now) {
-          var p = Math.min(1, (now - t0) / D);
+          var p = Math.max(0, Math.min(1, (now - t0) / D));
           if (el) el.textContent = String(Math.round(ease(p) * 100)).padStart(3, '0');
-          if (p < 1) {
-            requestAnimationFrame(tick);
-          } else {
-            setTimeout(function () {
-              document.documentElement.removeAttribute('data-loader-active');
-              if (L) L.classList.add('done');
-              window.__portfolioLoaderDone = true;
-              window.dispatchEvent(new CustomEvent('portfolio:loader-done'));
-            }, 850);
-          }
+          counterRaf = p < 1 ? requestAnimationFrame(tick) : null;
         }
-        requestAnimationFrame(tick);
+        counterRaf = requestAnimationFrame(tick);
+
+        // Plazos absolutos desde el inicio: no dependen de cuántos frames lleguen
+        setTimeout(function () {
+          if (counterRaf !== null) cancelAnimationFrame(counterRaf);
+          if (el) el.textContent = '100';
+          document.documentElement.removeAttribute('data-loader-active');
+          if (L) L.classList.add('done');
+          window.__portfolioLoaderDone = true;
+          window.dispatchEvent(new CustomEvent('portfolio:loader-done'));
+        }, 1750);
+        // display:none saca el role="status" del árbol accesible
+        setTimeout(function () {
+          if (L) L.classList.add('skip');
+        }, 2000);
       })();
     </script>
 
     <slot />
 
     <style is:global>
+      /* Bloques bilingües (404): solo el del idioma del documento */
+      html[lang='es'] [data-lang='en'],
+      html[lang='en'] [data-lang='es'] {
+        display: none !important;
+      }
+
       #loader {
         position: fixed;
         inset: 0;
         z-index: 100;
         background: var(--color-bg, #343131);
         overflow: hidden;
-        transition: opacity 0.735s cubic-bezier(0.625, 0.05, 0, 1);
+        transition: opacity 0.25s cubic-bezier(0.625, 0.05, 0, 1);
       }
       #loader.done {
         opacity: 0;
@@ -225,10 +326,10 @@ const ogImage = new URL('/og-preview.png', Astro.site);
       #loader .meta {
         position: absolute;
         font-family: var(--font-mono, "Geist Mono", ui-monospace, monospace);
-        font-size: 11px;
+        font-size: 12px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--color-muted, #979595);
+        color: var(--color-muted, #b5b3b3);
       }
       #loader .tl {
         top: 24px;
@@ -308,54 +409,32 @@ const ogImage = new URL('/og-preview.png', Astro.site);
         transform-origin: 50% 50%;
       }
       #loader .ln {
-        animation: loader-ln 4.6s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
+        animation: loader-ln 1.75s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
       }
       #loader .ol {
-        animation: loader-ol 4.6s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
+        animation: loader-ol 1.75s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
       }
       #loader .nd {
-        animation: loader-nd 4.6s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
+        animation: loader-nd 1.75s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
       }
       #loader .guides {
-        animation: loader-dim 4.6s linear 1 forwards;
+        animation: loader-dim 1.75s linear 1 forwards;
       }
       #loader .trace {
         stroke-dashoffset: 152;
-        animation: loader-draw 4.6s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
+        animation: loader-draw 1.75s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
       }
       #loader .ring {
-        animation: loader-ring 4.6s linear 1 forwards;
+        animation: loader-ring 1.75s linear 1 forwards;
       }
       #loader .dot {
         opacity: 0;
         transform: translateY(6px) scale(0.4);
-        animation: loader-dot 4.6s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
+        animation: loader-dot 1.75s var(--relay-ease, cubic-bezier(0.625, 0.05, 0, 1)) 1 forwards;
       }
       #loader .frame {
         opacity: 0;
-        animation: loader-frame 4.6s linear 1 forwards;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #loader .ln,
-        #loader .ol,
-        #loader .guides,
-        #loader .trace,
-        #loader .dot,
-        #loader .frame {
-          animation: none;
-          transform: none;
-          opacity: 1;
-          stroke-dashoffset: 0;
-        }
-        #loader .guides {
-          opacity: 0.4;
-        }
-        #loader .nd,
-        #loader .ring {
-          animation: none;
-          opacity: 0;
-        }
+        animation: loader-frame 1.75s linear 1 forwards;
       }
 
       @keyframes loader-ln {
@@ -506,10 +585,12 @@ const ogImage = new URL('/og-preview.png', Astro.site);
     <script>
       function initLinkRelays() {
         if (!window.matchMedia('(hover: hover)').matches) return;
+        // Sin animación no habría animationend que retire data-relay
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         document.querySelectorAll('.link-relay').forEach((span) => {
           const parent = span.parentElement || span;
           parent.addEventListener('pointerenter', () => {
-            if (!('relay' in span.dataset)) {
+            if (!reduceMotion.matches && !('relay' in span.dataset)) {
               span.dataset.relay = '';
             }
           });
