@@ -1,5 +1,6 @@
 ---
-import { localePath, ui, type Lang } from '../i18n/ui';
+import { LANGS, localePath, ui, type Lang } from '../i18n/ui';
+import Logo from './Logo.astro';
 
 interface Props {
   lang: Lang;
@@ -18,7 +19,6 @@ const links = [
   { label: t.navAbout, href: `${home}#about`, active: false },
   { label: t.navCertificates, href: localePath(lang, '/lab'), active: current === 'lab' },
 ];
-const languages: Lang[] = ['es', 'en'];
 ---
 
 <header class:list={['border-b border-[var(--color-line)]', className]} {...rest}>
@@ -30,17 +30,7 @@ const languages: Lang[] = ['es', 'en'];
       aria-label="N. — Fernando Morán"
       class="hit-area pointer-events-auto no-underline sm:col-start-1 sm:col-end-4 inline-flex items-center w-fit text-[var(--color-ink)]"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="12.5 16 41.25 36.25"
-        class="h-5 sm:h-[22px] w-auto block"
-        aria-hidden="true"
-      >
-        <polygon
-          points="12.5,16 21.5,16 34.5,38.32 34.5,16 41.5,16 41.5,52 32.5,52 19.5,29.68 19.5,52 12.5,52"
-          fill="#f9fafb"></polygon>
-        <circle cx="49" cy="47.5" r="4.75" fill="#C4452F"></circle>
-      </svg>
+      <Logo viewBox="12.5 16 41.25 36.25" class="h-5 sm:h-[22px] w-auto block" />
     </a>
 
     <!-- Nav Col 4-10 -->
@@ -65,7 +55,7 @@ const languages: Lang[] = ['es', 'en'];
         <span class="link-relay">{t.navContact}</span>
       </a>
       <div role="group" aria-label={t.languageGroup} class="t-ui flex items-center gap-2">
-        {languages.map((code, i) => (
+        {LANGS.map((code, i) => (
           <>
             {i > 0 && <span aria-hidden="true" class="text-[var(--color-muted)]">/</span>}
             <a

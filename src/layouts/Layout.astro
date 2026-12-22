@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { ui, type Lang } from '../i18n/ui';
+import { EN_PATH, EN_PREFIX, LANG_STORAGE_KEY, LANGS, stripEnPrefix, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   title?: string;
@@ -25,9 +25,11 @@ const otherLang: Lang = lang === 'es' ? 'en' : 'es';
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-preview.png', Astro.site);
 // Misma forma de URL que la canonical, con y sin el prefijo /en
-const esPath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const esPath = stripEnPrefix(Astro.url.pathname);
 const esURL = new URL(esPath, Astro.site);
-const enURL = new URL(`/en${esPath}`, Astro.site);
+const enURL = new URL(`${EN_PATH}${esPath}`, Astro.site);
+// Los scripts de <head> y del loader no pueden importar: el idioma les llega por define:vars
+const enPrefix = EN_PREFIX.source;
 ---
 
 <!doctype html>
@@ -35,24 +37,24 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
   <head>
     <meta charset="UTF-8" />
     {!notFound && (
-      <script is:inline>
+      <script is:inline define:vars={{ langs: LANGS, storageKey: LANG_STORAGE_KEY, englishRoot: EN_PATH, enPrefix }}>
         // ?lang=es|en guarda la elección. Si se eligió inglés, las rutas en español llevan a /en
         (function () {
           function redirectIfEnglish() {
             try {
               var path = location.pathname;
-              if (localStorage.getItem('nando_lang') === 'en' && !/^\/en(\/|$)/.test(path)) {
+              if (localStorage.getItem(storageKey) === 'en' && !new RegExp(enPrefix).test(path)) {
                 window.__langRedirect = true;
-                location.replace('/en' + path + location.search + location.hash);
+                location.replace(englishRoot + path + location.search + location.hash);
               }
             } catch (_) {}
           }
 
           var url = new URL(location.href);
           var chosen = url.searchParams.get('lang');
-          if (chosen === 'es' || chosen === 'en') {
+          if (langs.indexOf(chosen) !== -1) {
             try {
-              localStorage.setItem('nando_lang', chosen);
+              localStorage.setItem(storageKey, chosen);
             } catch (_) {}
             url.searchParams.delete('lang');
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -83,17 +85,19 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
     <meta name="author" content="Fernando Morán" />
     <title>{title}</title>
     {notFound && (
-      <script is:inline define:vars={{ enTitle: ui.en.notFoundTitle }}>
+      <script is:inline define:vars={{ storageKey: LANG_STORAGE_KEY, enPrefix, enTitle: ui.en.notFoundTitle, englishSummary: ui.en.notFoundDescription }}>
         (function () {
-          var english = /^\/en(\/|$)/.test(location.pathname);
+          var english = new RegExp(enPrefix).test(location.pathname);
           if (!english) {
             try {
-              english = localStorage.getItem('nando_lang') === 'en';
+              english = localStorage.getItem(storageKey) === 'en';
             } catch (_) {}
           }
           if (english) {
             document.documentElement.lang = 'en';
             document.title = enTitle;
+            var description = document.querySelector('meta[name="description"]');
+            if (description) description.setAttribute('content', englishSummary);
           }
         })();
       </script>
@@ -173,7 +177,7 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
           </g>
           <rect class="frame" width="64" height="64" rx="14" />
           <g clip-path="url(#loader-clip-n)">
-            <path class="trace" d="M16 58V10L41 58V10" fill="none" stroke="#f9fafb" stroke-width="14" />
+            <path class="trace" d="M16 58V10L41 58V10" fill="none" style="stroke: var(--color-ink)" stroke-width="14" />
           </g>
           <g class="outline">
             <line class="ol" style="--o1:0 50%;--o2:100% 50%;animation-delay:0s" x1="12.5" y1="16" x2="21.5" y2="16" />
@@ -198,7 +202,7 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
           <rect class="nd" x="18.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.1521s" />
           <rect class="nd" x="11.2" y="50.7" width="2.6" height="2.6" style="animation-delay:0.1713s" />
           <circle class="ring" cx="49" cy="47.5" r="4.75" />
-          <circle class="dot" cx="49" cy="47.5" r="4.75" fill="#C4452F" stroke="none" />
+          <circle class="dot" cx="49" cy="47.5" r="4.75" style="fill: var(--color-accent)" stroke="none" />
         </svg>
       </div>
       <span class="meta tl">N.</span>
@@ -371,34 +375,34 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
         opacity: 0.55;
       }
       #loader .faint {
-        stroke: #4a4747;
+        stroke: var(--color-line);
         opacity: 1;
       }
       #loader .axis {
-        stroke: #4a4747;
+        stroke: var(--color-line);
         opacity: 0.9;
       }
       #loader .orig {
-        stroke: #C4452F;
+        stroke: var(--color-accent);
         opacity: 0.85;
       }
       #loader .ol {
-        stroke: #f9fafb;
+        stroke: var(--color-ink);
       }
       #loader .nd {
-        fill: #343131;
-        stroke: #f9fafb;
+        fill: var(--color-bg);
+        stroke: var(--color-ink);
         stroke-width: 1;
         transform-origin: 50% 50%;
       }
       #loader .ring {
         fill: none;
-        stroke: #C4452F;
+        stroke: var(--color-accent);
         stroke-width: 1;
       }
       #loader .frame {
         fill: none;
-        stroke: #4a4747;
+        stroke: var(--color-line);
         stroke-width: 1;
       }
       #loader .trace {
@@ -587,7 +591,7 @@ const enURL = new URL(`/en${esPath}`, Astro.site);
         if (!window.matchMedia('(hover: hover)').matches) return;
         // Sin animación no habría animationend que retire data-relay
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        document.querySelectorAll('.link-relay').forEach((span) => {
+        document.querySelectorAll<HTMLElement>('.link-relay').forEach((span) => {
           const parent = span.parentElement || span;
           parent.addEventListener('pointerenter', () => {
             if (!reduceMotion.matches && !('relay' in span.dataset)) {

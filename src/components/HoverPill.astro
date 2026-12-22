@@ -1,0 +1,36 @@
+---
+/** HoverPill: máscara recortada a la pieza + mix-blend-difference + marquee. */
+interface Props {
+  /** Prefijo de los ids: `-mask` y `-box`. */
+  idPrefix: string;
+  label: string;
+  /** Clase del texto, para los scripts que lo cambian. */
+  textClass?: string;
+  class: string;
+}
+
+const { idPrefix, label, textClass, class: className } = Astro.props;
+---
+
+<div
+  id={`${idPrefix}-mask`}
+  aria-hidden="true"
+  class:list={['absolute top-0 left-0 w-0 h-0 overflow-hidden mix-blend-difference pointer-events-none select-none will-change-transform', className]}
+>
+  <div
+    id={`${idPrefix}-box`}
+    class="absolute top-0 left-0 w-vw-122 h-vw-34 rounded-vw-17 overflow-hidden flex items-center text-[#000000] will-change-transform"
+  >
+    <div class="hover-pill-bg absolute inset-0 rounded-[inherit] bg-[#ffffff]"></div>
+    <div
+      class="t-ui hover-pill-marquee relative flex shrink-0 min-w-max whitespace-nowrap z-10"
+    >
+      {Array.from({ length: 4 }).map(() => (
+        <span class="flex items-center">
+          <span class:list={[textClass, 'px-2.5']}>{label}</span>
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-35"></span>
+        </span>
+      ))}
+    </div>
+  </div>
+</div>

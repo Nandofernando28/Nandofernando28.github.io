@@ -1,11 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --color-jmr-bg: #343131;
-  --color-jmr-ink: #f9fafb;
-  --color-jmr-muted: #b5b3b3;
-  --color-jmr-line: #4a4747;
-  
   --font-display: "neue-haas-grotesk-display", 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
@@ -24,17 +19,6 @@
   --color-line: #4a4747;
   --color-accent: #C4452F;
 
-  /* Superficie de /lab unificada con la paleta principal del portafolio (#343131) */
-  --lab-shell-bg: var(--color-bg);
-  --lab-plane-color: #141414;
-
-  /* Acentos de Proyectos Extraídos */
-  --project-c1: var(--color-accent); /* Terracota */
-  --project-c2: #2F7D4F; /* Verde Bosque */
-  --project-c3: #C98A2B; /* Mostaza Cálida */
-  --project-c4: #3A52A8; /* Azul Cobalto */
-  --project-c5: #1A7A82; /* Cian Petróleo */
-
   /* =========================================
      SISTEMA PROPORCIONAL DE VIEWPORT (1728px Base)
      ========================================= */
@@ -42,10 +26,7 @@
   --t: 768;
   --m: 390;
   --vw: calc(100vw / var(--d));
-  --vf: 1px;
-  --vr: 0.05787vw;
 
-  --header-height: calc(var(--vw) * 50);
   --col-l: 12;
 
   /* Espaciado maestro simétrico para bordes y líneas divisorias (12px exactos) */
@@ -58,36 +39,18 @@
 
   /* Escalas de Espaciado Proporcional */
   --spacing-vw-2: calc(var(--vw) * 2);
-  --spacing-vw-3: calc(var(--vw) * 3);
-  --spacing-vw-5: calc(var(--vw) * 5);
-  --spacing-vw-6: calc(var(--vw) * 6);
   --spacing-vw-8: calc(var(--vw) * 8);
-  --spacing-vw-10: calc(var(--vw) * 10);
   --spacing-vw-12: calc(var(--vw) * 12);
   --spacing-vw-14: calc(var(--vw) * 14);
   --spacing-vw-15: clamp(1.25rem, calc(var(--vw) * 20), 2rem);
-  --spacing-vw-16: var(--grid-pad);
-  --spacing-vw-19: calc(var(--vw) * 19);
-  --spacing-vw-20: calc(var(--vw) * 20);
-  --spacing-vw-24: calc(var(--vw) * 24);
-  --spacing-vw-32: calc(var(--vw) * 32);
   --spacing-vw-34: clamp(28px, calc(var(--vw) * 34), 38px);
-  --spacing-vw-40: calc(var(--vw) * 40);
-  --spacing-vw-48: clamp(1.5rem, calc(var(--vw) * 48), 3rem);
-  --spacing-vw-106: calc(var(--vw) * 106);
   --spacing-vw-122: clamp(104px, calc(var(--vw) * 122), 140px);
   --spacing-vw-184: calc(var(--vw) * 180);
 
   --radius-vw-17: clamp(14px, calc(var(--vw) * 17), 20px);
 
-  /* Ajustes Ópticos Cap-Trim */
-  --cap-trim: calc(var(--vw) * -3);
-  --cap-trim-heading: calc(var(--vw) * -7);
-  --cap-trim-statement: calc(var(--vw) * -5);
-
   /* Statement Tipográfico */
   --statement-size: 62;
-  --statement-line: calc(var(--vw) * var(--statement-size) * 0.95);
 
   /* =========================================
      CURVAS DE ANIMACIÓN (Relay & Reveal Easing)
@@ -98,8 +61,6 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --panel-ease: cubic-bezier(0.8, 0, 0.17, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (max-width: 1023px) {
@@ -109,7 +70,6 @@
     --marge-x: 1rem;
     --gutter: 12px;
     --grid-pad: 12px;
-    --header-height: 3.25rem;
   }
 }
 
@@ -121,7 +81,6 @@
     --gutter: 12px;
     --grid-pad: 12px;
     --statement-size: 28;
-    --header-height: 3rem;
   }
 }
 
@@ -178,15 +137,6 @@ body {
   }
 }
 
-/* Superficie clara (.surface-light) */
-.surface-light {
-  --color-bg: #f9fafb;
-  --color-ink: #343131;
-  --color-line: #d8d7d7;
-  background: var(--color-bg);
-  color: var(--color-ink);
-}
-
 /* Selección de Texto Minimalista */
 ::selection {
   background-color: var(--color-ink);
@@ -237,14 +187,6 @@ body {
 /* =========================================
    ESCALAS TIPOGRÁFICAS EXACTAS
    ========================================= */
-.t-logo {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(18px, calc(var(--vw) * 20), 28px);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-}
-
 .t-display {
   font-family: var(--font-display);
   font-weight: 700;
@@ -271,10 +213,7 @@ body {
 /* Utilidades proporcionales vw */
 .py-vw-16 { padding-block: var(--grid-pad); }
 .py-nav { padding-block: var(--grid-pad); }
-.pl-vw-16 { padding-left: var(--grid-pad); }
-.pr-vw-16 { padding-right: var(--grid-pad); }
 .mt-vw-2 { margin-top: var(--spacing-vw-2); }
-.mt-vw-48 { margin-top: var(--spacing-vw-48); }
 .gap-vw-8 { gap: clamp(0.75rem, var(--spacing-vw-8), 1.25rem); }
 .gap-vw-12 { gap: clamp(1rem, var(--spacing-vw-12), 1.75rem); }
 .gap-vw-15 { gap: var(--spacing-vw-15); }
@@ -468,6 +407,13 @@ html[data-loader-active] .reveal-dot {
 /* Carrusel: cada tarjeta se calcula y pinta aislada */
 .gallery-plane {
   contain: layout paint;
+}
+
+/* Hasta que el script las coloca estarían todas apiladas en la esquina */
+@media (scripting: enabled) {
+  #gallery-planes-layer:not([data-ready]) {
+    visibility: hidden;
+  }
 }
 
 @keyframes hover-pill-marquee {

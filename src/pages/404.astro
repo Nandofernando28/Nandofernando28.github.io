@@ -1,33 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { localePath, ui, type Lang } from '../i18n/ui';
-
-const copy: Record<Lang, Record<'homeLabel' | 'status' | 'returnHome' | 'explanation' | 'notFound' | 'goHome' | 'browse', string>> = {
-  es: {
-    homeLabel: 'Inicio — Fernando Morán',
-    status: 'ESTADO // 404 NO ENCONTRADO',
-    returnHome: 'Volver al inicio ↗',
-    explanation: 'La coordenada solicitada no existe o fue reubicada dentro del portafolio.',
-    notFound: 'Esta página no existe.',
-    goHome: 'Ir al Portafolio Principal',
-    browse: 'Explorar Certificados',
-  },
-  en: {
-    homeLabel: 'Home — Fernando Morán',
-    status: 'STATUS // 404 NOT FOUND',
-    returnHome: 'Return Home ↗',
-    explanation: 'The requested coordinate does not exist or was moved within the portfolio.',
-    notFound: 'Route not found in the current workspace.',
-    goHome: 'Go to the main portfolio',
-    browse: 'Browse certificates',
-  },
-};
-const languages: Lang[] = ['es', 'en'];
+import Logo from '../components/Logo.astro';
+import { LANGS, localePath, ui } from '../i18n/ui';
 ---
 
 <Layout
   title={ui.es.notFoundTitle}
-  description="La ruta solicitada no existe dentro del archivo de Fernando Morán."
+  description={ui.es.notFoundDescription}
   noindex
   notFound
 >
@@ -36,32 +15,26 @@ const languages: Lang[] = ['es', 'en'];
     <header class="border-b border-[var(--color-line)] py-nav">
       <div class="container-jmr ds-grid items-center">
         <div class="col-span-1 sm:col-span-3">
-          {languages.map((code) => (
+          {LANGS.map((code) => (
             <a
               data-lang={code}
               href={localePath(code, '/')}
-              aria-label={copy[code].homeLabel}
+              aria-label={ui[code].notFoundHomeLabel}
               class="hit-area inline-flex items-center no-underline hover:opacity-80 transition-opacity"
             >
-              <img
-                src="/brand/mark-transparent-dark-bg.svg"
-                alt="N."
-                width="28"
-                height="28"
-                class="h-7 w-7 block"
-              />
+              <Logo viewBox="0 0 64 64" width={28} height={28} class="h-7 w-7 block" />
             </a>
           ))}
         </div>
 
         <div class="hidden sm:block sm:col-span-6 font-mono text-xs uppercase tracking-widest text-[var(--color-muted)]">
-          {languages.map((code) => <span data-lang={code}>{copy[code].status}</span>)}
+          {LANGS.map((code) => <span data-lang={code}>{ui[code].notFoundStatus}</span>)}
         </div>
 
         <div class="col-span-3 flex justify-end">
-          {languages.map((code) => (
+          {LANGS.map((code) => (
             <a data-lang={code} href={localePath(code, '/')} class="hit-area t-ui text-[var(--color-ink)] no-underline">
-              <span class="link-relay">{copy[code].returnHome}</span>
+              <span class="link-relay">{ui[code].notFoundReturnHome}</span>
             </a>
           ))}
         </div>
@@ -77,7 +50,7 @@ const languages: Lang[] = ['es', 'en'];
             <span>ERROR // 0x404</span>
           </div>
           <p class="text-sm text-[var(--color-muted)] leading-relaxed m-0 max-w-[34ch]">
-            {languages.map((code) => <span data-lang={code}>{copy[code].explanation}</span>)}
+            {LANGS.map((code) => <span data-lang={code}>{ui[code].notFoundExplanation}</span>)}
           </p>
         </div>
 
@@ -86,22 +59,22 @@ const languages: Lang[] = ['es', 'en'];
             404<span class="text-[var(--color-accent)]">.</span>
           </h1>
           <p class="t-statement text-[var(--color-ink)] m-0 max-w-[28ch]">
-            {languages.map((code) => <span data-lang={code}>{copy[code].notFound}</span>)}
+            {LANGS.map((code) => <span data-lang={code}>{ui[code].notFoundMessage}</span>)}
           </p>
-          {languages.map((code) => (
+          {LANGS.map((code) => (
             <div data-lang={code} class="flex flex-wrap items-center gap-8 pt-2">
               <a
                 href={localePath(code, '/')}
                 class="hit-area t-ui inline-flex items-center gap-2.5 text-[var(--color-ink)] no-underline"
               >
                 <span class="w-2.5 h-2.5 rounded-full bg-[var(--color-accent)] inline-block"></span>
-                <span class="link-relay">{copy[code].goHome} ({localePath(code, '/')})</span>
+                <span class="link-relay">{ui[code].notFoundGoHome} ({localePath(code, '/')})</span>
               </a>
               <a
                 href={localePath(code, '/lab')}
                 class="hit-area t-ui text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors no-underline"
               >
-                <span class="link-relay">{copy[code].browse} ({localePath(code, '/lab')}) ↗</span>
+                <span class="link-relay">{ui[code].notFoundBrowse} ({localePath(code, '/lab')}) ↗</span>
               </a>
             </div>
           ))}

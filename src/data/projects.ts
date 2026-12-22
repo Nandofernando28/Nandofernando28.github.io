@@ -25,7 +25,7 @@ export const projects: Project[] = [
     role: { es: 'Desarrollador Full-Stack', en: 'Full-Stack Developer' },
     year: '2026',
     color: '#FFCC00',
-    ink: '#f9fafb',
+    ink: 'var(--color-ink)',
     badge: 'SERVERLESS // CLOUDFLARE',
     summary: {
       es: 'Sistema web full-stack para gestión interna con arquitectura serverless sobre Cloudflare Workers, D1 y R2.',
@@ -54,8 +54,8 @@ export const projects: Project[] = [
     client: 'SpookyThon 2026 · Track B',
     role: { es: 'Desarrollador Cloud y Full-Stack', en: 'Cloud & Full-Stack Developer' },
     year: '2026',
-    color: '#C4452F',
-    ink: '#f9fafb',
+    color: 'var(--color-accent)',
+    ink: 'var(--color-ink)',
     badge: 'SIMULATION // AWS SERVERLESS',
     summary: {
       es: 'Simulador epidemiológico SEIR sobre red de contactos con intervenciones optimizadas por ROI y arquitectura serverless en AWS.',
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     role: { es: 'Formación en Cloud e IA', en: 'Cloud & AI Training' },
     year: '2025—2026',
     color: '#3A52A8',
-    ink: '#f9fafb',
+    ink: 'var(--color-ink)',
     badge: 'CLOUD // GENERATIVE AI',
     summary: {
       es: 'Infraestructura en la nube, ingeniería de prompts y aplicaciones impulsadas por Inteligencia Artificial Generativa en AWS.',
@@ -113,7 +113,7 @@ export const projects: Project[] = [
     role: { es: 'Formación en redes y seguridad', en: 'Networking & Security Training' },
     year: '2025—2026',
     color: '#1A7A82',
-    ink: '#f9fafb',
+    ink: 'var(--color-ink)',
     badge: 'INFRASTRUCTURE // SECURITY',
     summary: {
       es: 'Simulación de topologías de red, protocolos de enrutamiento y fundamentos de ciberseguridad defensiva.',

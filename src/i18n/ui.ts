@@ -1,5 +1,13 @@
-export type Lang = 'es' | 'en';
+export const LANGS = ['es', 'en'] as const;
+export type Lang = (typeof LANGS)[number];
+/** Clave de localStorage con el idioma elegido. */
+export const LANG_STORAGE_KEY = 'nando_lang';
+/** Las rutas en inglés llevan este prefijo. */
+export const EN_PATH = '/en';
+export const EN_PREFIX = /^\/en(?=\/|$)/;
 export type Localized<T = string> = Record<Lang, T>;
+/** Un texto por cada especie de la animación ASCII. */
+type EraLabels = [string, string, string, string, string];
 
 const es = {
   homeTitle: 'Fernando Morán | Desarrollador Full-Stack',
@@ -8,6 +16,14 @@ const es = {
   labTitle: 'Certificados | Fernando Morán',
   labDescription: 'Certificados y formación técnica de Fernando Morán en AWS, redes, ciberseguridad e inglés.',
   notFoundTitle: '404 — Página no encontrada | Fernando Morán',
+  notFoundDescription: 'La ruta solicitada no existe dentro del archivo de Fernando Morán.',
+  notFoundHomeLabel: 'Inicio — Fernando Morán',
+  notFoundStatus: 'ESTADO // 404 NO ENCONTRADO',
+  notFoundReturnHome: 'Volver al inicio ↗',
+  notFoundExplanation: 'La coordenada solicitada no existe o fue reubicada dentro del portafolio.',
+  notFoundMessage: 'Esta página no existe.',
+  notFoundGoHome: 'Ir al Portafolio Principal',
+  notFoundBrowse: 'Explorar Certificados',
   loading: 'Cargando',
 
   navWork: 'Trabajo',
@@ -75,7 +91,7 @@ const es = {
     '1.5M a. C. · Homo erectus (fuego y herramientas)',
     '200K a. C. · Homo sapiens (lenguaje, arte y razón)',
     '2026 d. C. · Desarrollador Full-Stack (construyendo en la terminal)',
-  ],
+  ] satisfies EraLabels as EraLabels,
 
   certificate: 'Certificado',
   certificates: 'Certificados',
@@ -104,6 +120,14 @@ const en: Dictionary = {
   labTitle: 'Certificates | Fernando Morán',
   labDescription: 'Certificates and technical training of Fernando Morán in AWS, networking, cybersecurity and English.',
   notFoundTitle: '404 — Page Not Found | Fernando Morán',
+  notFoundDescription: "The requested route does not exist in Fernando Morán's archive.",
+  notFoundHomeLabel: 'Home — Fernando Morán',
+  notFoundStatus: 'STATUS // 404 NOT FOUND',
+  notFoundReturnHome: 'Return Home ↗',
+  notFoundExplanation: 'The requested coordinate does not exist or was moved within the portfolio.',
+  notFoundMessage: 'Route not found in the current workspace.',
+  notFoundGoHome: 'Go to the main portfolio',
+  notFoundBrowse: 'Browse certificates',
   loading: 'Loading',
 
   navWork: 'Work',
@@ -201,5 +225,10 @@ export function pick(value: string | Localized, lang: Lang): string {
 /** Ruta interna en el idioma dado: '/', '/lab', '/en/', '/en/lab'. */
 export function localePath(lang: Lang, path: '/' | '/lab'): string {
   if (lang === 'es') return path;
-  return path === '/' ? '/en/' : `/en${path}`;
+  return path === '/' ? `${EN_PATH}/` : `${EN_PATH}${path}`;
+}
+
+/** La misma ruta sin el prefijo /en. */
+export function stripEnPrefix(pathname: string): string {
+  return pathname.replace(EN_PREFIX, '') || '/';
 }
