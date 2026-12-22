@@ -13,7 +13,7 @@
 
 :root {
   /* =========================================
-     PALETA DE COLORES EDITORIAL SUIZA (JMR)
+     PALETA DE COLORES EDITORIAL SUIZA
      Fondo: Carbón Cálido (#343131)
      Texto: Blanco Tiza (#f9fafb)
      ========================================= */
@@ -145,7 +145,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Superficie clara oficial (.surface-light de j.mr) */
+/* Superficie clara (.surface-light) */
 .surface-light {
   --color-bg: #f9fafb;
   --color-ink: #343131;
@@ -166,7 +166,7 @@ body {
 }
 
 /* =========================================
-   CLASES ESTRUCTURALES DEL GRID SUIZO (JMR)
+   CLASES ESTRUCTURALES DEL GRID SUIZO
    ========================================= */
 .container-jmr {
   width: 100%;
@@ -246,7 +246,7 @@ body {
 .top-vw-16 { top: var(--grid-pad); }
 
 /* =========================================
-   PUNTO 2: ANIMACIÓN LINK RELAY & LINK SWEEP OFICIAL (JMR)
+   PUNTO 2: ANIMACIÓN LINK RELAY & LINK SWEEP
    ========================================= */
 .link-relay {
   --relay-t: 0.735s;
@@ -406,7 +406,7 @@ html[data-loader-active] .reveal-dot {
 }
 
 /* =========================================
-   PUNTO 4: LAB PANEL & SCRIM ANIMATIONS (j.mr/lab)
+   PUNTO 4: LAB PANEL & SCRIM ANIMATIONS (/lab)
    ========================================= */
 @keyframes lab-panel-in {
   0% {

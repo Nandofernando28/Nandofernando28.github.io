@@ -12,7 +12,8 @@ const projects = [
     client: "VeriTask.cloud",
     role: "Full-Stack Developer",
     year: "2026",
-    color: "#fabb33",
+    color: "#FFCC00",
+    ink: "#f9fafb",
     badge: "SERVERLESS // CLOUDFLARE",
     summary: "Sistema web full-stack para gestión interna con arquitectura serverless sobre Cloudflare Workers, D1 y R2.",
     details: [
@@ -31,6 +32,7 @@ const projects = [
     role: "Cloud & Full-Stack Developer",
     year: "2026",
     color: "#C4452F",
+    ink: "#f9fafb",
     badge: "SIMULATION // AWS SERVERLESS",
     summary: "Simulador epidemiológico SEIR sobre red de contactos con intervenciones optimizadas por ROI y arquitectura serverless en AWS.",
     details: [
@@ -40,21 +42,21 @@ const projects = [
       "Consola web interactiva en React 19 + TypeScript + Tailwind CSS con mapa animado en Leaflet, métricas en Recharts y reportes con IA (Amazon Bedrock)."
     ],
     stack: ["AWS Step Functions", "AWS Lambda", "Python 3.12", "React 19", "DynamoDB", "Tailwind CSS", "Monte Carlo"],
-    liveUrl: "https://main.d2rdluo4raik0f.amplifyapp.com",
     githubUrl: "https://github.com/Nandofernando28/jawollin"
   },
   {
     slug: "aws-genai",
     title: "AWS & GenAI Architecture",
-    client: "AWS Training & Labs",
+    client: "AWS Training · UCSG",
     role: "Cloud & AI Practitioner",
-    year: "2026",
+    year: "2025—2026",
     color: "#3A52A8",
+    ink: "#f9fafb",
     badge: "CLOUD // GENERATIVE AI",
     summary: "Infraestructura en la nube, ingeniería de prompts y aplicaciones impulsadas por Inteligencia Artificial Generativa en AWS.",
     details: [
-      "AWS Cloud Practitioner Essentials & Generación de Infraestructura con IA Generativa.",
-      "Workshop: Construcción de aplicaciones con IA Generativa en Amazon Web Services.",
+      "AWS Cloud Practitioner Essentials y charla (UCSG) sobre Generación de Infraestructura con IA Generativa.",
+      "Workshop de 4 horas (UCSG): construcción de aplicaciones con IA Generativa en Amazon Web Services.",
       "AWS Essentials of Prompt Engineering & Introduction to Responsible AI."
     ],
     stack: ["AWS Cloud", "Generative AI", "Prompt Engineering", "Cloud Architecture"],
@@ -67,6 +69,7 @@ const projects = [
     role: "Network & Security Spec.",
     year: "2025—2026",
     color: "#1F8A93",
+    ink: "#f9fafb",
     badge: "INFRASTRUCTURE // SECURITY",
     summary: "Simulación de topologías de red, protocolos de enrutamiento y fundamentos de ciberseguridad defensiva.",
     details: [
@@ -106,7 +109,7 @@ const projects = [
     ))}
   </svg>
 
-  <!-- CONTENEDOR MAESTRO FULL-VIEWPORT (Estructura exacta de juanmoraromero.com) -->
+  <!-- CONTENEDOR MAESTRO FULL-VIEWPORT -->
   <main class="flex lg:h-svh lg:min-h-[660px] flex-col overflow-x-hidden bg-[var(--color-bg)] select-none">
     
     <!-- =====================================================
@@ -183,7 +186,7 @@ const projects = [
               />
             </div>
 
-            <!-- Punto circular sólido de identidad (exacto a L() en mod_57092) -->
+            <!-- Punto circular sólido de identidad -->
             <span class="h-vw-14 w-vw-14 shrink-0 rounded-full bg-[var(--color-ink)] block reveal-dot"></span>
           </div>
 
@@ -376,12 +379,12 @@ const projects = [
             </span>
           </span>
 
-          <!-- Escenario de Galería con Física Continua (mod_96767 + mod_11715) -->
+          <!-- Escenario de Galería con Física Continua -->
           <div
             id="gallery-bounds"
             class="relative flex-1 min-h-0 w-full overflow-hidden select-none cursor-grab"
           >
-            <!-- Sonda oculta para medir --gutter en px exactos (idéntica a mod_96767) -->
+            <!-- Sonda oculta para medir --gutter en px -->
             <div id="gutter-probe" style="width: var(--gutter); height: 0; position: absolute; visibility: hidden;"></div>
 
             <!-- Planos del carrusel (2 ciclos completos para loop infinito continuo sin costuras) -->
@@ -393,48 +396,48 @@ const projects = [
                   <article
                     data-plane={slotIdx}
                     data-project-index={projIdx}
-                    style={`background-color: ${proj.color};`}
+                    style={`background-color: ${proj.color}; color: ${proj.ink};`}
                     class="gallery-plane absolute top-0 left-0 origin-top-left will-change-transform overflow-hidden flex flex-col justify-between p-5 sm:p-6 cursor-pointer"
                   >
                     <!-- Cabecera interna de la tarjeta -->
-                    <div class="flex items-center justify-between text-[#f9fafb]/80 font-mono text-[11px] tracking-wider uppercase z-10 pointer-events-none">
+                    <div class="flex items-center justify-between font-mono text-[11px] tracking-wider uppercase z-10 pointer-events-none">
                       <span class="truncate pr-2">{proj.badge}</span>
                       <span class="shrink-0">{proj.year}</span>
                     </div>
 
                     <!-- Visual / Mockup Arquitectónico Central -->
                     <div class="my-auto py-1 z-10 pointer-events-none">
-                      <div class="text-[#f9fafb]/45 font-mono text-xs mb-1">0{projIdx + 1}</div>
-                      <h2 class="text-[#f9fafb] font-bold text-lg sm:text-2xl lg:text-[26px] tracking-tight leading-tight m-0">
+                      <div class="font-mono text-xs mb-1">0{projIdx + 1}</div>
+                      <h2 class="font-bold text-lg sm:text-2xl lg:text-[26px] tracking-tight leading-tight m-0">
                         {proj.title}
                       </h2>
-                      <p class="card-summary text-[#f9fafb]/85 text-xs sm:text-sm mt-2 line-clamp-2 max-w-[28ch] leading-snug">
+                      <p class="card-summary text-xs sm:text-sm mt-2 line-clamp-2 max-w-[28ch] leading-snug">
                         {proj.summary}
                       </p>
                     </div>
 
                     <!-- Pie de la tarjeta: Stack pills -->
-                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/20 z-10 pointer-events-none">
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-current/20 z-10 pointer-events-none">
                       <div class="flex flex-wrap gap-1.5">
                         {proj.stack.slice(0, 3).map((tech) => (
-                          <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-black/20 text-[#f9fafb] rounded-sm">
+                          <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-black/20 rounded-sm">
                             {tech}
                           </span>
                         ))}
                       </div>
-                      <span class="text-[11px] font-mono uppercase tracking-wider text-[#f9fafb]/90">
+                      <span class="text-[11px] font-mono uppercase tracking-wider">
                         ↗
                       </span>
                     </div>
 
                     <!-- Decoración geométrica sutil de fondo -->
-                    <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full border border-white/12 pointer-events-none"></div>
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full border border-current/12 pointer-events-none"></div>
                   </article>
                 );
               })}
             </div>
 
-            <!-- HoverPill Oficial de j.mr (mod_22736: máscara recortada al plano activo + mix-blend-difference + marquee) -->
+            <!-- HoverPill: máscara recortada al plano activo + mix-blend-difference + marquee -->
             <div
               id="hover-pill-mask"
               aria-hidden="true"
@@ -545,7 +548,8 @@ const projects = [
             href="#"
             target="_blank"
             rel="noreferrer"
-            class="t-ui inline-flex items-center gap-2 text-[var(--color-muted)] hover:text-[var(--color-ink)] no-underline hidden"
+            class="t-ui inline-flex items-center gap-2 text-[var(--color-muted)] hover:text-[var(--color-ink)] no-underline"
+            hidden
           >
             <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
@@ -598,7 +602,7 @@ const projects = [
           </div>
           <div>
             <span class="block font-mono text-xs uppercase text-[var(--color-muted)] mb-1">04. Idiomas</span>
-            <span>Español (Nativo) · Inglés Intermedio B1 (Certificado TOEFL).</span>
+            <span>Español (Nativo) · Inglés Intermedio B1 (TOEFL Junior, 2024).</span>
           </div>
         </div>
       </div>
@@ -614,10 +618,10 @@ const projects = [
     </div>
   </aside>
 
-  <!-- Script Maestro: LinkRelay (mod_75669), ChannelSplit (mod_38699/12674), GalleryCanvas Hermite Physics (mod_96767/11715) y HoverPill (mod_22736) -->
+  <!-- Script Maestro: LinkRelay, ChannelSplit, GalleryCanvas Hermite Physics y HoverPill -->
   <script define:vars={{ projects }}>
     // =========================================================================
-    // 1. FECHA DINÁMICA ESTILO J.MR (mod_10444: "October ‘26")
+    // 1. FECHA DINÁMICA (formato "October ‘26")
     // =========================================================================
     const dateEl = document.getElementById('availability-date');
     if (dateEl) {
@@ -628,7 +632,7 @@ const projects = [
     }
 
     // =========================================================================
-    // 3. FUNCIONES DE FÍSICA COMPARTIDAS (mod_11715 & mod_12674)
+    // 3. FUNCIONES DE FÍSICA COMPARTIDAS
     // =========================================================================
     const clampSym = (val, max) => Math.min(Math.max(val, -max), max);
 
@@ -652,7 +656,7 @@ const projects = [
     }
 
     // =========================================================================
-    // 4. RETRATO CHANNEL SPLIT CON FÍSICA DE FRICCIÓN 0.86 (mod_38699)
+    // 4. RETRATO CHANNEL SPLIT CON FÍSICA DE FRICCIÓN 0.86
     // =========================================================================
     const portraitWrapper = document.getElementById('portrait-wrapper');
     const portraitImg = document.getElementById('portrait-img');
@@ -710,7 +714,6 @@ const projects = [
 
     // =========================================================================
     // 5. GALLERY CANVAS: HERMITE LAYOUT + VELOCITY/CURSOR RGB SPLIT + HOVER PILL
-    //    (Traducción exacta de mod_11715, mod_96767 y mod_22736)
     // =========================================================================
     const boundsEl = document.getElementById('gallery-bounds');
     const gutterProbe = document.getElementById('gutter-probe');
@@ -726,9 +729,9 @@ const projects = [
     const pillMarqueeEl = document.getElementById('hover-pill-marquee');
 
     const M = projects.length;
-    const instanceCount = planeEls.length; // 10 planos (2 loops de 5)
+    const instanceCount = planeEls.length; // dos ciclos completos de proyectos
 
-    // Geometría y curvas de mod_11715
+    // Geometría y curvas del carrusel
     const stepSize = (b) => 0.62 * b.height + b.gutter;
     const loopRank = (val, count) => (count <= 0 ? 0 : -1 + (((val - -1) % count) + count) % count);
     const hermite = (dist) => {
@@ -768,7 +771,7 @@ const projects = [
       });
     }
 
-    // Estado del motor de galería (mod_96767)
+    // Estado del motor de galería
     let bounds = { width: 800, height: 320, gutter: 12 };
     let offsetD = 0;        // Posición continua del carrusel
     let velG = 0;           // Velocidad de momentum
@@ -854,7 +857,7 @@ const projects = [
           summary.style.opacity = String(Math.max(0, Math.min(1, ratio)));
         }
 
-        // Aplicar filtro SVG de aberración cromática por velocidad + cursor (uAberr de mod_96767)
+        // Aplicar filtro SVG de aberración cromática por velocidad + cursor (uAberr)
         const totalAberrX = (planeAberrK[i].x + scrollAberrX) * 240;
         const totalAberrY = planeAberrK[i].y * 240;
         const redNode = document.getElementById(`card-red-${i}`);
@@ -991,7 +994,7 @@ const projects = [
     if (boundsEl) ro.observe(boundsEl);
     window.addEventListener('scroll', measureGalleryBounds, { passive: true });
 
-    // Rueda del mouse (Input de momentum continuo idéntico a mod_96767)
+    // Rueda del mouse (Input de momentum continuo)
     window.addEventListener(
       'wheel',
       (e) => {
@@ -1176,24 +1179,28 @@ const projects = [
       if (client) client.textContent = p.client;
       if (role) role.textContent = p.role;
 
+      if (projLink) {
+        projLink.hidden = !p.liveUrl;
+        if (!p.liveUrl) projLink.removeAttribute('href');
+      }
       if (projLink && p.liveUrl) {
         projLink.href = p.liveUrl;
         projLink.target = p.liveUrl.startsWith('http') ? '_blank' : '_self';
         projLink.rel = p.liveUrl.startsWith('http') ? 'noreferrer' : '';
         if (projLinkText) {
           projLinkText.textContent = p.liveUrl.startsWith('http')
-            ? (p.slug === 'cortafuegos-manta' ? 'Visitar aplicación en vivo en AWS ↗' : `Visitar aplicación en vivo (${p.client}) ↗`)
+            ? `Visitar aplicación en vivo (${p.client}) ↗`
             : (p.liveUrl === '/lab' ? 'Explorar Certificados ↗' : 'Ver más detalles ↗');
         }
       }
 
       const projGithub = document.getElementById('drawer-proj-github');
       if (projGithub) {
+        projGithub.hidden = !p.githubUrl;
         if (p.githubUrl) {
           projGithub.href = p.githubUrl;
-          projGithub.classList.remove('hidden');
         } else {
-          projGithub.classList.add('hidden');
+          projGithub.removeAttribute('href');
         }
       }
 
@@ -1412,7 +1419,9 @@ const projects = [
     }
 
     // =========================================================================
-    // 8. CUSTOM-SHAPED CURSOR TRAIL SHADER EN EL STATEMENT (BertovDev/cursor-shader-trail)
+    // 8. CUSTOM-SHAPED CURSOR TRAIL SHADER EN EL STATEMENT
+    //    Adaptado de BertovDev/cursor-shader-trail — Copyright (c) 2026 Bautista Berto,
+    //    licencia MIT. Ver /THIRD_PARTY_LICENSES.txt
     // =========================================================================
     (function initStatementCursorTrail() {
       const stageEl = document.getElementById('statement-stage');
@@ -1433,7 +1442,7 @@ const projects = [
       // Padding amplio alrededor del H1 para que el UV warp (warpStrength = 0.5) nunca se recorte
       const PAD = 68;
 
-      // Parámetros fieles a shader-trail-experience.tsx y use-grid-trail-texture.ts
+      // Parámetros del rastro y del pincel
       const PARAMS = {
         grid: 202,
         radius: 0.055,
@@ -1473,7 +1482,7 @@ const projects = [
         }
       `;
 
-      // Pipeline GLSL fiel a build-color-node.ts + simplex-noise-3d.ts + bloom.ts
+      // Pipeline GLSL: color, ruido simplex 3D y bloom
       const FS_SRC = `
         precision highp float;
         varying vec2 vUv;
@@ -1499,6 +1508,7 @@ const projects = [
         uniform vec3 uTrailColorMid;
         uniform vec3 uTrailColorHigh;
 
+        // Simplex noise 3D: Ian McEwan, Ashima Arts. Copyright (C) 2011 Ashima Arts. MIT License.
         vec4 permute(vec4 x) {
           return mod(((x * 34.0) + 1.0) * x, 289.0);
         }
@@ -1577,7 +1587,7 @@ const projects = [
             : (trailBlurred.rg - 0.5) * 4.0;
           float speed = clamp(trailBlurred.b, 0.0, 1.0);
 
-          // 2. Warp UVs by the trail flow (build-color-node.ts)
+          // 2. Warp UVs by the trail flow
           vec2 warpedUv = _uv + flow * uWarpStrength * aspectVec;
 
           // 3. Sample source texture at warped UV (con 5-tap intro blur + halo sutil en velocidad)
@@ -1599,7 +1609,7 @@ const projects = [
             return;
           }
 
-          // 4. Simplex 3D noise + per-fragment hash jitter (build-color-node.ts lines 291-322)
+          // 4. Simplex 3D noise + per-fragment hash jitter
           vec2 noiseUv = vec2(warpedUv.x, warpedUv.y / max(uAspectScaleY, 0.001));
           float noiseCentre = snoise3(vec3(noiseUv * uNoiseScale, uTime * uNoiseSpeed)) * 0.5 + 0.5;
           vec2 jitterSeed = _uv + vec2(uTime * 0.013, uTime * 0.017);
@@ -1696,7 +1706,7 @@ const projects = [
         uTrailColorHigh: gl.getUniformLocation(prog, 'uTrailColorHigh')
       };
 
-      // Textura Float32 del campo de rastro (NearestFilter como en use-grid-trail-texture.ts)
+      // Textura Float32 del campo de rastro (NearestFilter)
       let gridW = PARAMS.grid;
       let gridH = PARAMS.grid;
       let aspectScaleY = 1.0;
@@ -1781,7 +1791,7 @@ const projects = [
         const fullW = Math.round(hRect.width + PAD * 2);
         const fullH = Math.round(hRect.height + PAD * 2);
 
-        // Ajustar la cuadrícula para mantener celdas cuadradas proporcionales al stage 16:10 del repo
+        // Ajustar la cuadrícula para mantener celdas cuadradas proporcionales a un stage 16:10
         const rawAspect = fullW / Math.max(1, fullH);
         aspectScaleY = rawAspect / 1.6;
         const targetGridW = PARAMS.grid;
@@ -1844,7 +1854,7 @@ const projects = [
         headingEl.style.opacity = '0';
       }
 
-      // Estado del rastro y cursor virtual de intro (use-grid-trail-texture.ts)
+      // Estado del rastro y cursor virtual de intro
       let rawPointer = null;
       let pointerPos = { x: 0, y: 0 };
       let pointerVel = { x: 0, y: 0 };
@@ -2076,7 +2086,7 @@ const projects = [
         const dt = Math.min((now - lastFrame) / 1000, 1 / 24);
         lastFrame = now;
 
-        // Barrido virtual inicial (intro de shader-trail-experience.tsx)
+        // Barrido virtual inicial (intro)
         let activePtr = rawPointer;
         let introReveal = 1;
         if (introT < 1) {

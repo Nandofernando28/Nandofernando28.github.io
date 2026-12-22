@@ -100,6 +100,14 @@ npm run preview
 
 ---
 
+## Créditos
+
+- El shader del titular está adaptado de [BertovDev/cursor-shader-trail](https://github.com/BertovDev/cursor-shader-trail) (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
+- El ruido simplex es de Ashima Arts (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
+- La composición, las interacciones y parte del código de la portada y de `/lab` derivan del sitio de [Juan Mora Romero](https://juanmoraromero.com). El rediseño con identidad propia está en curso.
+
+---
+
 ## Contacto
 
 - **Fernando Morán**
