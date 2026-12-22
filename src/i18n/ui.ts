@@ -113,7 +113,7 @@ const en: Dictionary = {
   languageGroup: 'Language',
 
   statement:
-    "I'm Fernando Morán, a full-stack developer in training. I built VeriTask, a web platform that helps heavy-machinery fleets track maintenance, fuel and inventory, and I'm looking for an internship to keep building.",
+    "I'm Fernando Morán, a full-stack developer in training. I built VeriTask, a web platform for managing heavy-machinery fleets, and I'm looking for an internship.",
   portraitAlt: 'Portrait of Fernando Morán',
   servicesLabel: 'Services:',
   servicesValue: 'Full-Stack, Cloud & AI',

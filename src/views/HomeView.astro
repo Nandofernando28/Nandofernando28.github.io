@@ -1819,13 +1819,14 @@ const strings = {
         sourceCtx.fillStyle = '#ffffff';
         sourceCtx.textBaseline = 'top';
 
-        // Medir cada palabra desde el nodo de texto del DOM para alineación tipográfica exacta
+        // Medir cada fragmento desde el nodo de texto del DOM para alineación tipográfica exacta.
+        // Se separa tras los guiones: "full-stack" puede partirse entre dos líneas
         const textNode = innerEl.firstChild;
         const innerRect = innerEl.getBoundingClientRect();
         if (textNode && textNode.nodeType === Node.TEXT_NODE) {
           const raw = textNode.textContent || '';
           const range = document.createRange();
-          const regex = /\S+/g;
+          const regex = /[^\s-]*-+|[^\s-]+/g;
           let match;
           while ((match = regex.exec(raw)) !== null) {
             range.setStart(textNode, match.index);
