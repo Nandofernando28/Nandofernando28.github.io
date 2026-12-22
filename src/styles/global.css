@@ -21,13 +21,14 @@
   --color-ink: #f9fafb;
   --color-muted: #979595;
   --color-line: #4a4747;
+  --color-accent: #C4452F;
 
   /* Superficie de /lab unificada con la paleta principal del portafolio (#343131) */
   --lab-shell-bg: var(--color-bg);
   --lab-plane-color: #141414;
 
   /* Acentos de Proyectos Extraídos */
-  --project-c1: #C4452F; /* Terracota */
+  --project-c1: var(--color-accent); /* Terracota */
   --project-c2: #2F7D4F; /* Verde Bosque */
   --project-c3: #C98A2B; /* Mostaza Cálida */
   --project-c4: #3A52A8; /* Azul Cobalto */
@@ -210,6 +211,14 @@ body {
   font-size: clamp(18px, calc(var(--vw) * 20), 28px);
   line-height: 0.9;
   letter-spacing: -0.02em;
+}
+
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(7rem, 24vw, 20rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
 }
 
 .t-ui {

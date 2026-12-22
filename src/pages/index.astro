@@ -382,7 +382,7 @@ const projects = [
           <!-- Escenario de Galería con Física Continua -->
           <div
             id="gallery-bounds"
-            class="relative flex-1 min-h-0 w-full overflow-hidden select-none cursor-grab"
+            class="relative flex-1 min-h-0 w-full overflow-hidden select-none cursor-grab touch-pan-y touch-pinch-zoom"
           >
             <!-- Sonda oculta para medir --gutter en px -->
             <div id="gutter-probe" style="width: var(--gutter); height: 0; position: absolute; visibility: hidden;"></div>
@@ -397,7 +397,7 @@ const projects = [
                     data-plane={slotIdx}
                     data-project-index={projIdx}
                     style={`background-color: ${proj.color}; color: ${proj.ink};`}
-                    class="gallery-plane absolute top-0 left-0 origin-top-left will-change-transform overflow-hidden flex flex-col justify-between p-5 sm:p-6 cursor-pointer"
+                    class="gallery-plane touch-pan-y touch-pinch-zoom absolute top-0 left-0 origin-top-left will-change-transform overflow-hidden flex flex-col justify-between p-5 sm:p-6 cursor-pointer"
                   >
                     <!-- Cabecera interna de la tarjeta -->
                     <div class="flex items-center justify-between font-mono text-[11px] tracking-wider uppercase z-10 pointer-events-none">
@@ -910,10 +910,8 @@ const projects = [
         velG = decayVelocity(velG, dt, 0.92);
         if (Math.abs(velG) < 0.12) {
           velG = 0;
-          stateH = 'snapping';
-          snapStartOffset = offsetD;
-          snapTargetOffset = Math.round(offsetD);
-          snapProgress = 0;
+          // galleryRaf no es null aquí (estamos dentro del frame), así que no se duplica el bucle
+          snapTo(Math.round(offsetD));
         }
       } else if (stateH === 'snapping') {
         snapProgress += dt / SNAP_DURATION;
@@ -970,6 +968,15 @@ const projects = [
       }
     }
 
+    // Inicia el tween de snapping hacia una posición del carrusel
+    function snapTo(target) {
+      stateH = 'snapping';
+      snapStartOffset = offsetD;
+      snapTargetOffset = target;
+      snapProgress = 0;
+      ensureGalleryLoop();
+    }
+
     function measureGalleryBounds() {
       if (!boundsEl || !gutterProbe) return;
       const r = boundsEl.getBoundingClientRect();
@@ -995,11 +1002,11 @@ const projects = [
     window.addEventListener('scroll', measureGalleryBounds, { passive: true });
 
     // Rueda del mouse (Input de momentum continuo)
-    window.addEventListener(
+    boundsEl?.addEventListener(
       'wheel',
       (e) => {
-        if (document.getElementById('side-drawer')?.getAttribute('aria-hidden') === 'false') return;
         if (window.innerWidth < 1024) return;
+        if (e.ctrlKey) return; // Zoom del navegador
         e.preventDefault();
         if (stateH === 'entrance' || stateH === 'dragging') return;
         const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -1108,6 +1115,8 @@ const projects = [
           e.stopPropagation();
           return;
         }
+        // Durante la entrada se ignora para no interrumpirla
+        if (stateH === 'entrance') return;
         const slotIdx = Number(el.dataset.plane);
         const projIdx = Number(el.dataset.projectIndex);
         const rk = loopRank(slotIdx - offsetD, instanceCount);
@@ -1116,11 +1125,7 @@ const projects = [
           openProjectDrawer(projIdx);
         } else {
           // Deslizar suavemente hacia la tarjeta clicada
-          stateH = 'snapping';
-          snapStartOffset = offsetD;
-          snapTargetOffset = Math.round(offsetD + rk);
-          snapProgress = 0;
-          ensureGalleryLoop();
+          snapTo(Math.round(offsetD + rk));
         }
       });
     });
@@ -1157,6 +1162,20 @@ const projects = [
       drawer?.classList.add('translate-x-full');
       drawer?.setAttribute('aria-hidden', 'true');
       backdrop?.classList.add('opacity-0', 'pointer-events-none');
+      // Limpiar el enlace directo (#about / #contact) al cerrar
+      if (PANEL_LABELS.has(location.hash.slice(1))) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+
+    // Paneles accesibles por botón y por enlace directo
+    const PANEL_LABELS = new Map([
+      ['about', '01 // ABOUT & CV'],
+      ['contact', '02 // CONTACT']
+    ]);
+
+    function openInfoPanel(type) {
+      if (PANEL_LABELS.has(type)) openDrawer(type, PANEL_LABELS.get(type));
     }
 
     function openProjectDrawer(idx) {
@@ -1225,31 +1244,27 @@ const projects = [
         const target = btn.getAttribute('data-open-drawer');
         if (target === 'close') {
           closeDrawer();
-        } else if (target === 'about') {
-          openDrawer('about', '01 // ABOUT & CV');
-        } else if (target === 'contact') {
-          openDrawer('contact', '02 // CONTACT');
+        } else {
+          openInfoPanel(target);
         }
       });
     });
 
+    // Enlaces directos: /#about y /#contact. Al volver atrás (sin hash) se cierra el panel
+    function syncPanelWithHash() {
+      const type = location.hash.slice(1);
+      if (PANEL_LABELS.has(type)) openInfoPanel(type);
+      else closeDrawer();
+    }
+    syncPanelWithHash();
+    window.addEventListener('hashchange', syncPanelWithHash);
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeDrawer();
       if (drawer?.getAttribute('aria-hidden') === 'false') return;
-      if (e.key === 'ArrowRight') {
-        stateH = 'snapping';
-        snapStartOffset = offsetD;
-        snapTargetOffset = Math.round(offsetD) + 1;
-        snapProgress = 0;
-        ensureGalleryLoop();
-      }
-      if (e.key === 'ArrowLeft') {
-        stateH = 'snapping';
-        snapStartOffset = offsetD;
-        snapTargetOffset = Math.round(offsetD) - 1;
-        snapProgress = 0;
-        ensureGalleryLoop();
-      }
+      if (stateH === 'entrance') return;
+      if (e.key === 'ArrowRight') snapTo(Math.round(offsetD) + 1);
+      if (e.key === 'ArrowLeft') snapTo(Math.round(offsetD) - 1);
     });
 
     // =========================================================================
@@ -1781,9 +1796,10 @@ const projects = [
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
       let canvasBounds = { left: 0, top: 0, width: 1, height: 1 };
+      let contextLost = false;
 
       function paintStatementTexture() {
-        if (!sourceCtx) return;
+        if (contextLost || !sourceCtx) return;
         const hRect = headingEl.getBoundingClientRect();
         if (hRect.width <= 0 || hRect.height <= 0) return;
 
@@ -1863,6 +1879,15 @@ const projects = [
       let startTime = performance.now();
       let lastFrame = performance.now();
       let rafId = null;
+
+      // Si se pierde el contexto, se vuelve al texto del DOM (no se intenta restaurar)
+      canvas.addEventListener('webglcontextlost', () => {
+        contextLost = true;
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+        canvas.style.display = 'none';
+        headingEl.style.opacity = '';
+      });
 
       function updateBoundsOnly() {
         const cRect = canvas.getBoundingClientRect();
@@ -2083,6 +2108,7 @@ const projects = [
       }
 
       function renderStatementTrail(now) {
+        if (contextLost) return;
         const dt = Math.min((now - lastFrame) / 1000, 1 / 24);
         lastFrame = now;
 
@@ -2163,6 +2189,7 @@ const projects = [
       }
 
       function ensureTrailLoop() {
+        if (contextLost) return;
         if (rafId === null) {
           lastFrame = performance.now();
           rafId = requestAnimationFrame(renderStatementTrail);
@@ -2171,6 +2198,11 @@ const projects = [
 
       function bootStatementShader() {
         paintStatementTexture();
+        // Se observa desde aquí para no consumir la intro detrás del loader
+        new ResizeObserver(() => {
+          paintStatementTexture();
+          ensureTrailLoop();
+        }).observe(headingEl);
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(() => {
             paintStatementTexture();
@@ -2186,11 +2218,6 @@ const projects = [
         window.addEventListener('portfolio:loader-done', bootStatementShader, { once: true });
       }
 
-      const roStatement = new ResizeObserver(() => {
-        paintStatementTexture();
-        ensureTrailLoop();
-      });
-      roStatement.observe(headingEl);
       window.addEventListener('scroll', updateBoundsOnly, { passive: true });
     })();
   </script>
