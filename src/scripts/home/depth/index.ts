@@ -26,7 +26,6 @@ export function initDepth({ strings, reduceMotion }: { strings: HomeStrings; red
 
   window.addEventListener('pointermove', (e) => {
     if (headInControl() || reduceMotion || e.pointerType !== 'mouse') return;
-    if (document.querySelector('dialog[open]')) return;
     scene.lookFrom({
       x: (e.clientX - window.innerWidth / 2) * MOUSE_REACH,
       y: (e.clientY - window.innerHeight / 2) * MOUSE_REACH,

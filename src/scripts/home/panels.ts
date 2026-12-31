@@ -1,4 +1,5 @@
-/** Panel lateral de la portada (proyecto, perfil y contacto) y sus enlaces por hash. */
+/** Panel lateral de la portada (proyecto, perfil y contacto), sus enlaces por hash y su historial. */
+import { showFromTop } from '../shared/dialog';
 import { byId } from '../shared/dom';
 import { samePageLink } from '../shared/links';
 import type { HomePageData } from './types';
@@ -6,6 +7,11 @@ import type { HomePageData } from './types';
 type PaneId = 'project' | 'about' | 'contact';
 /** Paneles accesibles por enlace (#about / #contact). */
 type LinkedPaneId = Exclude<PaneId, 'project'>;
+
+/** Lo que guarda la entrada del historial que se añade al abrir un panel. */
+type PanelEntry = { panel: LinkedPaneId } | { panel: 'project'; index: number };
+
+const savedEntry = (): PanelEntry | null => (history.state?.panel ? history.state : null);
 
 const isLinkedPane = (id: string): id is LinkedPaneId => id === 'about' || id === 'contact';
 
@@ -41,7 +47,7 @@ export function initPanels({ projects, strings }: HomePageData) {
     panes[id].content.classList.remove('hidden');
     eyebrow.textContent = label;
     drawer.setAttribute('aria-labelledby', panes[id].titleId);
-    if (!drawer.open) drawer.showModal();
+    showFromTop(drawer);
   }
 
   function closeDrawer() {
@@ -50,7 +56,7 @@ export function initPanels({ projects, strings }: HomePageData) {
 
   const openInfoPanel = (id: LinkedPaneId) => openDrawer(id, linkedLabels[id]);
 
-  function openProject(index: number) {
+  function showProject(index: number) {
     const p = projects[index];
     if (!p) return;
 
@@ -87,36 +93,56 @@ export function initPanels({ projects, strings }: HomePageData) {
     openDrawer('project', `${strings.projectEyebrow}${index + 1}`);
   }
 
-  // Limpiar el enlace directo (#about / #contact) al cerrar.
+  function showEntry(entry: PanelEntry) {
+    if (entry.panel === 'project') showProject(entry.index);
+    else openInfoPanel(entry.panel);
+  }
+
+  /** Abre un panel con su propia entrada en el historial, para que Atrás lo cierre. */
+  function openEntry(entry: PanelEntry, url?: string) {
+    // Si se reabre antes de que el cierre anterior retire su entrada, se reutiliza
+    if (savedEntry()) history.replaceState(entry, '', url);
+    else history.pushState(entry, '', url);
+    showEntry(entry);
+  }
+
+  function openProject(index: number) {
+    if (projects[index]) openEntry({ panel: 'project', index });
+  }
+
+  // Al cerrar se retira la entrada que añadió el panel; si se llegó por enlace directo
+  // (#about / #contact) no hay ninguna y solo se limpia el hash.
   // El evento es asíncrono: si el diálogo ya se reabrió no se hace nada
   drawer.addEventListener('close', () => {
     if (drawer.open) return;
-    if (isLinkedPane(location.hash.slice(1))) {
+    if (savedEntry()) history.back();
+    else if (isLinkedPane(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname + location.search);
     }
   });
 
-  // Enlaces #about y #contact. Con otro hash (#work) o sin él se cierra el panel
-  function syncPanelWithHash() {
+  // Atrás, adelante, recarga y enlaces #about / #contact. Sin panel en la entrada actual se cierra
+  function syncPanel() {
     const id = location.hash.slice(1);
-    if (isLinkedPane(id)) openInfoPanel(id);
-    else closeDrawer();
+    const entry = savedEntry() ?? (isLinkedPane(id) ? { panel: id } : null);
+    // Una entrada antigua puede apuntar a un proyecto que ya no existe
+    if (!entry || (entry.panel === 'project' && !projects[entry.index])) closeDrawer();
+    else showEntry(entry);
   }
 
-  // Clic simple en un enlace a un panel de esta página: abre sin añadir historial
+  // Clic simple en un enlace a un panel de esta página
   function openPanelFromLink(e: MouseEvent) {
     const a = samePageLink(e);
     const id = a?.hash.slice(1);
     if (!a || !id || !isLinkedPane(id)) return;
     e.preventDefault();
-    history.replaceState(null, '', a.hash);
-    openInfoPanel(id);
+    openEntry({ panel: id }, a.hash);
   }
 
   // El top layer taparía el loader: se aplica cuando termine
   window.whenLoaderDone(() => {
-    syncPanelWithHash();
-    window.addEventListener('hashchange', syncPanelWithHash);
+    syncPanel();
+    window.addEventListener('popstate', syncPanel); // También salta al cambiar el hash
     document.addEventListener('click', openPanelFromLink);
   });
 

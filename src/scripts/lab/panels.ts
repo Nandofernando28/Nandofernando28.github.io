@@ -1,4 +1,5 @@
 /** Panel lateral (certificado y contacto), visor a pantalla completa y enlaces por hash. */
+import { showFromTop } from '../shared/dialog';
 import { byId } from '../shared/dom';
 import { samePageLink } from '../shared/links';
 import type { LabPageData } from './types';
@@ -34,7 +35,7 @@ export function initPanels({ certificates, strings }: LabPageData, { clearHover 
     // Si cambia el contenido del panel, el visor anterior ya no corresponde
     closeFullscreen();
     panelEl.setAttribute('aria-labelledby', titleId);
-    if (!panelEl.open) panelEl.showModal();
+    showFromTop(panelEl);
   }
 
   function openPiece(index: number) {
