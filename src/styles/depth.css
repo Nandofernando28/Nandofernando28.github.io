@@ -300,7 +300,7 @@
 
   /* La sección de arriba queda por delante: no debe tapar los clics de la parte que sube */
   [data-depth] [data-home-line='divider'],
-  [data-depth] [data-home-line='divider'] > .container-jmr {
+  [data-depth] [data-home-line='divider'] > .container-page {
     pointer-events: none;
   }
 

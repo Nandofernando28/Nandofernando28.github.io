@@ -137,7 +137,7 @@ Al subir a `main`, GitHub Actions comprueba los tipos, compila y despliega en Gi
 - El shader del titular está adaptado de [BertovDev/cursor-shader-trail](https://github.com/BertovDev/cursor-shader-trail) (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
 - La detección facial usa [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache 2.0). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
 - El ruido simplex es de Ashima Arts (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
-- La composición, las interacciones y parte del código de la portada y de `/lab` derivan del sitio de [Juan Mora Romero](https://juanmoraromero.com). El rediseño con identidad propia está en curso.
+- La versión inicial parte del sitio de [Juan Mora Romero](https://juanmoraromero.com): de ahí derivan la composición, las interacciones y parte del código de la portada y de `/lab`. Después se añadieron la portada en 3D (la habitación, los cubos y el punto de vista con ratón o cámara), la versión en inglés y las mejoras de accesibilidad.
 
 ---
 

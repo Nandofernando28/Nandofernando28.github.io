@@ -151,7 +151,7 @@ body {
 /* =========================================
    CLASES ESTRUCTURALES DEL GRID SUIZO
    ========================================= */
-.container-jmr {
+.container-page {
   width: 100%;
   max-width: none;
   padding-left: var(--marge-x);
