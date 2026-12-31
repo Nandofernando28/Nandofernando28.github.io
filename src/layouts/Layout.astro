@@ -69,7 +69,7 @@ const enPrefix = EN_PREFIX.source;
         })();
       </script>
     )}
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Favicons & Web App Manifest (logo-kit) -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -79,6 +79,11 @@ const enPrefix = EN_PREFIX.source;
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#C4452F" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#343131" />
+    <!-- Instalado en el iPhone: la página pasa por detrás de la hora, en blanco sobre el fondo oscuro -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Nando" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
@@ -336,20 +341,20 @@ const enPrefix = EN_PREFIX.source;
         color: var(--color-muted, #b5b3b3);
       }
       #loader .tl {
-        top: 24px;
-        left: 24px;
+        top: calc(24px + var(--safe-top));
+        left: max(24px, var(--safe-left));
       }
       #loader .tr {
-        top: 24px;
-        right: 24px;
+        top: calc(24px + var(--safe-top));
+        right: max(24px, var(--safe-right));
       }
       #loader .bl {
-        bottom: 24px;
-        left: 24px;
+        bottom: calc(24px + var(--safe-bottom));
+        left: max(24px, var(--safe-left));
       }
       #loader .br {
-        bottom: 24px;
-        right: 24px;
+        bottom: calc(24px + var(--safe-bottom));
+        right: max(24px, var(--safe-right));
         color: var(--color-ink, #f9fafb);
         font-variant-numeric: tabular-nums;
       }
