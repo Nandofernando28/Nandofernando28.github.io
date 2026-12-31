@@ -14,7 +14,7 @@ export type HomeStrings = Pick<
   | 'viewDetail'
   | 'projectPosition'
   | 'visitLive'
-  | 'exploreCertificates'
+  | 'tryDemo'
   | 'aboutEyebrow'
   | 'contactEyebrow'
   | 'projectEyebrow'
@@ -39,5 +39,4 @@ export type HomeStrings = Pick<
 export interface HomePageData {
   projects: HomeProject[];
   strings: HomeStrings;
-  labHref: string;
 }

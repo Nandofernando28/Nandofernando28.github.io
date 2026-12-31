@@ -9,7 +9,7 @@ type LinkedPaneId = Exclude<PaneId, 'project'>;
 
 const isLinkedPane = (id: string): id is LinkedPaneId => id === 'about' || id === 'contact';
 
-export function initPanels({ projects, strings, labHref }: HomePageData) {
+export function initPanels({ projects, strings }: HomePageData) {
   const drawer = byId('side-drawer', HTMLDialogElement);
   const eyebrow = byId('drawer-eyebrow', HTMLSpanElement);
 
@@ -63,13 +63,11 @@ export function initPanels({ projects, strings, labHref }: HomePageData) {
 
     projLink.hidden = !p.link;
     if (p.link) {
-      const external = p.link.kind === 'external';
-      projLink.href = p.link.kind === 'external' ? p.link.href : labHref;
-      projLink.target = external ? '_blank' : '_self';
-      projLink.rel = external ? 'noreferrer' : '';
-      projLinkText.textContent = external
-        ? strings.visitLive.replace('{client}', p.client)
-        : strings.exploreCertificates;
+      projLink.href = p.link.href;
+      projLinkText.textContent = {
+        demo: strings.tryDemo,
+        external: strings.visitLive.replace('{client}', p.client),
+      }[p.link.kind];
     } else {
       projLink.removeAttribute('href');
     }
