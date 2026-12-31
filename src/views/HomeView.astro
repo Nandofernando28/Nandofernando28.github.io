@@ -37,7 +37,7 @@ const strings: HomeStrings = {
   viewDetail: t.viewDetail,
   projectPosition: t.projectPosition,
   visitLive: t.visitLive,
-  exploreCertificates: t.exploreCertificates,
+  tryDemo: t.tryDemo,
   aboutEyebrow: t.aboutEyebrow,
   contactEyebrow: t.contactEyebrow,
   projectEyebrow: t.projectEyebrow,
@@ -59,7 +59,7 @@ const strings: HomeStrings = {
   depthFailed: t.depthFailed,
 };
 
-const pageData: HomePageData = { projects, strings, labHref };
+const pageData: HomePageData = { projects, strings };
 // Con "<" escapado ningún texto puede cerrar el <script>
 const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
 ---
@@ -377,7 +377,8 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
                     <div class="my-auto py-1 z-10 pointer-events-none">
                       <div class="font-mono text-xs mb-1">0{projIdx + 1}</div>
                       <h2 class="font-bold text-lg sm:text-2xl lg:text-[26px] tracking-tight leading-tight m-0">
-                        {proj.title}
+                        {/* Los nombres de una sola palabra larga se parten aquí si no caben: ControlaTu·Obra */}
+                        {proj.title.split(/(?<=tu)(?=obra|maquina)/i).map((parte, i) => <>{i > 0 && <wbr />}{parte}</>)}
                       </h2>
                       <p class="card-summary text-xs sm:text-sm mt-2 line-clamp-2 max-w-[28ch] leading-snug">
                         {proj.summary}
