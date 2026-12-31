@@ -120,7 +120,9 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
       // Escalar sutilmente el resumen interno según si la tarjeta se acerca al 100%
       if (summary) {
         const ratio = (rect.side / state.bounds.height - MIN_SIDE_RATIO) / 0.38;
-        summary.style.opacity = String(Math.max(0, Math.min(1, ratio)));
+        const show = String(Math.max(0, Math.min(1, ratio)));
+        summary.style.opacity = show;
+        summary.style.setProperty('--show', show); // Su altura también sale de aquí (depth.css)
       }
 
       // Aplicar filtro SVG de aberración cromática por velocidad + cursor (uAberr)

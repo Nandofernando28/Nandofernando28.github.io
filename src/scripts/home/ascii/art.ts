@@ -33,5 +33,5 @@ export const STAGES_ART: string[][][] = [
 ];
 
 export const GROUND_PATTERN = "= - = = - - = = = - = = - = = - = = = - - = = - = = = - = = ";
-export const PARADE_LEGEND = "Ape       Australo     Erectus      Sapiens      Coder   ";
+export const PARADE_LEGEND = "Ape       Australo     Erectus      Sapiens      Coder";
 export const TIMELINE = "3.8M BCE . . . 2.4M BCE . . . 1.5M BCE . . . 200K BCE . . 2026 CE";
