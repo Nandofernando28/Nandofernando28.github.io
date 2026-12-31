@@ -24,7 +24,7 @@ Portafolio personal y archivo de proyectos de **Fernando Morán** (Desarrollador
   - Carrusel infinito con interpolación Hermite: arrastre con inercia, rueda (en pantallas anchas), botones y flechas del teclado.
   - Aberración cromática RGB al moverse y `HoverPill` con `mix-blend-difference` que acompaña al ratón.
 - **Panel lateral**:
-  - Detalle de cada proyecto (con enlaces como [VeriTask.cloud](https://veritask.cloud) o su código en GitHub), perfil con descarga de CV y contacto: correo y enlaces a GitHub, LinkedIn y CV.
+  - Detalle de cada proyecto (con la demo de los sistemas privados, el sitio en vivo o el código en GitHub), perfil con descarga de CV y contacto: correo y enlaces a GitHub, LinkedIn y CV.
 - **Laboratorio de Certificados (`/lab`)**:
   - Lienzo infinito en WebGL que se recorre arrastrando, con la rueda o con las flechas.
   - Panel de detalle, visor a pantalla completa, descarga del archivo original y enlace directo por certificado (`/lab#slug`).

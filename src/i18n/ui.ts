@@ -33,7 +33,7 @@ const es = {
   languageGroup: 'Idioma',
 
   statement:
-    'Soy Fernando Morán, desarrollador full-stack en formación. Construí VeriTask, una plataforma web para gestionar flotas de maquinaria pesada, y busco una pasantía.',
+    'Soy Fernando Morán, desarrollador full-stack en formación. Construí ControlaTuMaquina, una plataforma web para gestionar flotas de maquinaria pesada, y busco una pasantía.',
   portraitAlt: 'Retrato de Fernando Morán',
   servicesLabel: 'Servicios:',
   servicesValue: 'Full-Stack, Cloud e IA',
@@ -67,7 +67,7 @@ const es = {
   aboutEyebrow: '01 // PERFIL Y CV',
   contactEyebrow: '02 // CONTACTO',
   visitLive: 'Visitar aplicación en vivo ({client}) ↗',
-  exploreCertificates: 'Explorar Certificados ↗',
+  tryDemo: 'Probar la demo ↗',
   githubCode: 'Código en GitHub ↗',
 
   aboutDegree: 'Ingeniería en Ciencias de la Computación · UCSG (6to Semestre)',
@@ -149,7 +149,7 @@ const en: Dictionary = {
   languageGroup: 'Language',
 
   statement:
-    "I'm Fernando Morán, a full-stack developer in training. I built VeriTask, a web platform for managing heavy-machinery fleets, and I'm looking for an internship.",
+    "I'm Fernando Morán, a full-stack developer in training. I built ControlaTuMaquina, a web platform for managing heavy-machinery fleets, and I'm looking for an internship.",
   portraitAlt: 'Portrait of Fernando Morán',
   servicesLabel: 'Services:',
   servicesValue: 'Full-Stack, Cloud & AI',
@@ -183,7 +183,7 @@ const en: Dictionary = {
   aboutEyebrow: '01 // ABOUT & CV',
   contactEyebrow: '02 // CONTACT',
   visitLive: 'Visit live application ({client}) ↗',
-  exploreCertificates: 'Explore Certificates ↗',
+  tryDemo: 'Try the demo ↗',
   githubCode: 'Code on GitHub ↗',
 
   aboutDegree: 'Computer Science Engineering · UCSG (6th semester)',

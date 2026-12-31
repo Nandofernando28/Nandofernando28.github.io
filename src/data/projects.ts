@@ -12,16 +12,16 @@ export interface Project {
   summary: Localized;
   details: Localized<string[]>;
   stack: string[];
-  /** 'lab' apunta a la página de certificados del idioma activo. */
-  link?: { kind: 'external'; href: string } | { kind: 'lab' };
+  /** 'demo' es la copia pública, con datos inventados, de un sistema privado. */
+  link?: { kind: 'external' | 'demo'; href: string };
   githubUrl?: string;
 }
 
 export const projects: Project[] = [
   {
-    slug: 'veritask',
-    title: 'VeriTask.Cloud',
-    client: 'VeriTask.cloud',
+    slug: 'controlatumaquina',
+    title: 'ControlaTuMaquina',
+    client: 'ControlaTuMaquina',
     role: { es: 'Desarrollador Full-Stack', en: 'Full-Stack Developer' },
     year: '2026',
     color: '#FFCC00',
@@ -33,12 +33,14 @@ export const projects: Project[] = [
     },
     details: {
       es: [
+        'Revisiones, mantenimientos, reparaciones, inventario y combustible de cada máquina, con avisos de lo que está por vencer.',
         'Arquitectura serverless con React + Vite en frontend y Hono sobre Cloudflare Workers en backend.',
         'Persistencia distribuida en la nube utilizando Cloudflare D1 (SQLite en el edge) y almacenamiento R2.',
         'Autenticación segura basada en JWT con manejo de sesiones y validaciones estrictas de formularios.',
         'Operaciones CRUD completas con validación de esquemas en cliente y servidor.',
       ],
       en: [
+        'Inspections, maintenance, repairs, inventory and fuel for each machine, with alerts for what is about to be due.',
         'Serverless architecture with React + Vite on the frontend and Hono on Cloudflare Workers on the backend.',
         'Distributed cloud persistence using Cloudflare D1 (SQLite at the edge) and R2 storage.',
         'Secure JWT-based authentication with session handling and strict form validation.',
@@ -46,7 +48,67 @@ export const projects: Project[] = [
       ],
     },
     stack: ['React', 'Vite', 'Hono', 'Serverless', 'Cloudflare Workers', 'Cloudflare D1 & R2', 'JWT'],
-    link: { kind: 'external', href: 'https://veritask.cloud' },
+    link: { kind: 'demo', href: 'https://controlatumaquina-demo.jfernandomc.workers.dev' },
+  },
+  {
+    slug: 'controlatuobra',
+    title: 'ControlaTuObra',
+    client: 'ControlaTuObra',
+    role: { es: 'Desarrollador Full-Stack', en: 'Full-Stack Developer' },
+    year: '2026',
+    color: '#A8480F',
+    ink: 'var(--color-ink)',
+    badge: 'NEXT.JS // CLOUDFLARE',
+    summary: {
+      es: 'Control de costos de obras civiles: registros diarios, caja chica y margen de cada obra, en lugar de un Excel por obra.',
+      en: 'Cost control for civil works: daily logs, petty cash and the margin of each project, replacing one Excel file per project.',
+    },
+    details: {
+      es: [
+        'Registro diario de equipos, mano de obra, materiales y transporte, pensado para llenarse desde el celular en la obra.',
+        'Fórmulas de costo en un solo módulo, con enteros exactos en lugar de decimales y pruebas que comparan el resultado con el Excel original.',
+        'Reglas del negocio en la base de datos: un día cerrado no se modifica sin reabrirlo con un motivo.',
+        'Importación de Excel históricos con revisión previa y exportación de los informes a Excel.',
+      ],
+      en: [
+        'Daily log of equipment, labor, materials and transport, designed to be filled in on a phone at the site.',
+        'Cost formulas in a single module, using exact integers instead of decimals, with tests that compare the results with the original Excel file.',
+        'Business rules in the database: a closed day cannot be changed without reopening it with a reason.',
+        'Import of historical Excel files with a review step, and export of reports to Excel.',
+      ],
+    },
+    stack: ['Next.js 16', 'TypeScript', 'React 19', 'Cloudflare Workers', 'Cloudflare D1 & R2', 'Vitest', 'Playwright'],
+    link: { kind: 'demo', href: 'https://controlatuobra-demo.jfernandomc.workers.dev' },
+  },
+  {
+    slug: 'alquilatumaquina',
+    title: 'alquilatumaquina.com',
+    client: 'AlquilaTuMaquina',
+    role: { es: 'Desarrollador Full-Stack', en: 'Full-Stack Developer' },
+    year: '2026',
+    color: '#2F6B4F',
+    ink: 'var(--color-ink)',
+    badge: 'WEBSITE // ASTRO',
+    summary: {
+      es: 'Sitio de una empresa de alquiler de maquinaria y obra civil, con catálogo, cotización en línea y panel de administración.',
+      en: 'Website for a machinery rental and civil works company, with a catalog, online quote requests and an admin panel.',
+    },
+    details: {
+      es: [
+        'Catálogo de maquinaria, obras e importados servido con Astro desde Cloudflare Workers, con los datos en D1 y las fotos en R2.',
+        'Carrito de cotización que arma la solicitud y la envía por WhatsApp.',
+        'Panel privado para editar el catálogo, sus fotos y las solicitudes, protegido con Cloudflare Access.',
+        'Pruebas automáticas de la lógica y de las pantallas en celular y computadora.',
+      ],
+      en: [
+        'Catalog of machinery, works and imported goods served with Astro from Cloudflare Workers, with data in D1 and photos in R2.',
+        'Quote cart that builds the request and sends it through WhatsApp.',
+        'Private panel to edit the catalog, its photos and the requests, protected with Cloudflare Access.',
+        'Automated tests of the logic and of the screens on phone and desktop.',
+      ],
+    },
+    stack: ['Astro 7', 'TypeScript', 'Cloudflare Workers', 'Cloudflare D1 & R2', 'GSAP', 'Playwright'],
+    link: { kind: 'external', href: 'https://alquilatumaquina.com' },
   },
   {
     slug: 'cortafuegos-manta',
@@ -79,59 +141,35 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Nandofernando28/jawollin',
   },
   {
-    slug: 'aws-genai',
-    title: 'AWS & GenAI Architecture',
-    client: 'AWS Training · UCSG',
-    role: { es: 'Formación en Cloud e IA', en: 'Cloud & AI Training' },
-    year: '2025—2026',
+    slug: 'bot-telegram-agenda',
+    title: 'Telegram Agenda Bot',
+    client: 'Open Source · MIT',
+    role: { es: 'Desarrollador', en: 'Developer' },
+    year: '2026',
     color: '#3A52A8',
     ink: 'var(--color-ink)',
-    badge: 'CLOUD // GENERATIVE AI',
+    badge: 'AUTOMATION // APPS SCRIPT',
     summary: {
-      es: 'Infraestructura en la nube, ingeniería de prompts y aplicaciones impulsadas por Inteligencia Artificial Generativa en AWS.',
-      en: 'Cloud infrastructure, prompt engineering and applications powered by Generative Artificial Intelligence on AWS.',
+      es: 'Bot de Telegram que envía cada mañana una nota de voz con el clima, la agenda del día y las tareas de Moodle.',
+      en: 'Telegram bot that sends a voice note every morning with the weather, the day’s agenda and Moodle assignments.',
     },
     details: {
       es: [
-        'AWS Cloud Practitioner Essentials y charla (UCSG) sobre Generación de Infraestructura con IA Generativa.',
-        'Workshop de 4 horas (UCSG): construcción de aplicaciones con IA Generativa en Amazon Web Services.',
-        'AWS Essentials of Prompt Engineering & Introduction to Responsible AI.',
+        'Funciona en Google Apps Script con planes gratuitos: no necesita servidor ni una computadora encendida.',
+        'Lee todos los calendarios de Google Calendar y copia las tareas de Moodle a uno propio, con aviso el día anterior.',
+        'Voz natural con Gemini, VoiceRSS como respaldo y texto si las dos fallan.',
+        'Se configura con comandos desde el chat; con un webhook opcional responde en segundos.',
+        'Pruebas automáticas con los servicios de Google simulados.',
       ],
       en: [
-        'AWS Cloud Practitioner Essentials and a talk (UCSG) on Infrastructure Generation with Generative AI.',
-        '4-hour workshop (UCSG): building applications with Generative AI on Amazon Web Services.',
-        'AWS Essentials of Prompt Engineering & Introduction to Responsible AI.',
+        'Runs on Google Apps Script within free plans: no server and no computer left on.',
+        'Reads every Google Calendar and copies Moodle assignments to its own calendar, with a reminder the day before.',
+        'Natural voice with Gemini, VoiceRSS as a fallback, and plain text if both fail.',
+        'Configured with chat commands; an optional webhook makes it reply within seconds.',
+        'Automated tests with simulated Google services.',
       ],
     },
-    stack: ['AWS Cloud', 'Generative AI', 'Prompt Engineering', 'Cloud Architecture'],
-    link: { kind: 'lab' },
-  },
-  {
-    slug: 'networking-security',
-    title: 'Cisco Net & CyberSec',
-    client: 'Cisco Networking Academy',
-    role: { es: 'Formación en redes y seguridad', en: 'Networking & Security Training' },
-    year: '2025—2026',
-    color: '#1A7A82',
-    ink: 'var(--color-ink)',
-    badge: 'INFRASTRUCTURE // SECURITY',
-    summary: {
-      es: 'Simulación de topologías de red, protocolos de enrutamiento y fundamentos de ciberseguridad defensiva.',
-      en: 'Network topology simulation, routing protocols and fundamentals of defensive cybersecurity.',
-    },
-    details: {
-      es: [
-        'Exploring Networking with Cisco Packet Tracer & Configuración de topologías LAN/WAN.',
-        'Introducción a la Ciberseguridad: protección de activos, análisis de vulnerabilidades y entornos Linux (Fedora, Ubuntu, Kali).',
-        'Integración de hardware/software con C++ y Arduino IDE.',
-      ],
-      en: [
-        'Exploring Networking with Cisco Packet Tracer & configuration of LAN/WAN topologies.',
-        'Introduction to Cybersecurity: asset protection, vulnerability analysis and Linux environments (Fedora, Ubuntu, Kali).',
-        'Hardware/software integration with C++ and Arduino IDE.',
-      ],
-    },
-    stack: ['Cisco Packet Tracer', 'Cybersecurity', 'Linux (Fedora/Kali)', 'C++'],
-    link: { kind: 'lab' },
+    stack: ['Google Apps Script', 'JavaScript', 'Telegram Bot API', 'Gemini', 'Google Calendar', 'Moodle', 'Open-Meteo'],
+    githubUrl: 'https://github.com/Nandofernando28/bot-telegram-agenda',
   },
 ];
