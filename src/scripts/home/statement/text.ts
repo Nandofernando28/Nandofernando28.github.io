@@ -94,5 +94,5 @@ export function createStatementText(gl: GL, { heading, inner, canvas }: TextElem
   /** Alto de la rejilla para que las celdas sigan siendo cuadradas. */
   const gridHeight = (aspectScaleY: number) => Math.max(72, Math.round(PARAMS.grid / Math.max(1, aspectScaleY)));
 
-  return { texture, paint, gridHeight };
+  return { texture, source: sourceCanvas, paint, gridHeight };
 }

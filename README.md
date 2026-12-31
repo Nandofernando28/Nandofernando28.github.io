@@ -14,6 +14,10 @@ Portafolio personal y archivo de proyectos de **Fernando Morán** (Desarrollador
 - **Rastro de cursor en el titular (WebGL)**:
   - Pincel con forma propia sobre las letras, con rampa de color de naranja a amarillo según la velocidad, ruido Simplex 3D y grano.
   - Usa WebGL2 con textura en punto flotante (`RGBA32F`) y, si no está, WebGL1. Sin WebGL queda el texto normal.
+- **Portada con profundidad**:
+  - Toda la ventana es una habitación con cuadrícula y cada proyecto es un cubo; las cajas se escalonan hacia el fondo a ambos lados de la central y el rastro del titular sale del plano y se dispersa al azar por ese mismo espacio (`src/scripts/home/statement/fragments.ts`). La barra y los recuadros de la izquierda quedan planos por delante, como cristal esmerilado. Está hecho con transformaciones 3D de CSS sobre el mismo HTML, sin motor 3D.
+  - El punto de vista sigue al ratón o, si se activa la cámara, a la posición de la cabeza (MediaPipe Face Landmarker). El vídeo se procesa en el navegador; la librería (unos 7 MB) solo se descarga al pulsar el botón.
+  - `@mediapipe/tasks-vision` está fijado a 0.10.35: las versiones 1.x envían métricas de uso a Google.
 - **Evolución Humana en ASCII**:
   - Animación enmarcada en la cuadrícula, con modos desfile y caminante (`DESFILE` / `MORFO`), velocidades `0.5X`, `1X` y `1.75X`, y pausa.
 - **Carrusel de Proyectos con Física Hermite**:
@@ -99,6 +103,7 @@ Al subir a `main`, GitHub Actions comprueba los tipos, compila y despliega en Gi
 │   ├── brand/               # Logotipos e isotipos vectoriales (N.)
 │   ├── Certificados/        # Documentos originales del /lab
 │   ├── cv-fernando-moran.pdf # CV descargable
+│   ├── models/              # Modelo de detección facial
 │   ├── og-preview.png       # Imagen Open Graph para redes sociales
 │   └── site.webmanifest     # Manifiesto web
 ├── src/
@@ -117,7 +122,7 @@ Al subir a `main`, GitHub Actions comprueba los tipos, compila y despliega en Gi
 │   │   └── en/              # Portada y certificados en inglés
 │   ├── scripts/
 │   │   ├── shared/          # Utilidades comunes (DOM, movimiento, enlaces, píldora)
-│   │   ├── home/            # Carrusel, paneles, retrato, ASCII y titular
+│   │   ├── home/            # Carrusel, paneles, retrato, ASCII, titular y profundidad
 │   │   └── lab/             # Lienzo WebGL, panel, visor y vista de lista
 │   ├── styles/
 │   │   └── global.css       # Sistema de rejilla suiza, tipografía y utilidades
@@ -130,6 +135,7 @@ Al subir a `main`, GitHub Actions comprueba los tipos, compila y despliega en Gi
 ## Créditos
 
 - El shader del titular está adaptado de [BertovDev/cursor-shader-trail](https://github.com/BertovDev/cursor-shader-trail) (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
+- La detección facial usa [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache 2.0). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
 - El ruido simplex es de Ashima Arts (MIT). Ver [licencias de terceros](public/THIRD_PARTY_LICENSES.txt).
 - La composición, las interacciones y parte del código de la portada y de `/lab` derivan del sitio de [Juan Mora Romero](https://juanmoraromero.com). El rediseño con identidad propia está en curso.
 

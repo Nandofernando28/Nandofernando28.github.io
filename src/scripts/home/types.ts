@@ -23,6 +23,17 @@ export type HomeStrings = Pick<
   | 'pause'
   | 'parade'
   | 'morph'
+  | 'depthOn'
+  | 'depthOff'
+  | 'depthNote'
+  | 'depthAsking'
+  | 'depthLoading'
+  | 'depthActive'
+  | 'depthUnseen'
+  | 'depthOnlyCamera'
+  | 'depthDenied'
+  | 'depthMissing'
+  | 'depthFailed'
 >;
 
 export interface HomePageData {

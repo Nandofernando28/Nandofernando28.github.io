@@ -9,6 +9,8 @@ export interface PlaneRect {
   left: number;
   top: number;
   side: number;
+  /** Puestos hasta la tarjeta central; con decimales mientras se mueve. */
+  rank: number;
 }
 
 /** Lado de una tarjeta lateral respecto a la central. */
@@ -16,8 +18,20 @@ export const MIN_SIDE_RATIO = 0.62;
 
 export const stepSize = (b: GalleryBounds): number => MIN_SIDE_RATIO * b.height + b.gutter;
 
+/**
+ * Puesto más a la izquierda antes de volver al otro extremo. Las tarjetas se ven pasar por detrás del
+ * recuadro translúcido, así que el salto tiene que ocurrir ya fuera de la ventana.
+ */
+const MIN_RANK = -7;
+
+/** Tarjetas necesarias para llenar una pantalla ancha además de los puestos de la izquierda. */
+const MIN_CARDS = 16;
+
+/** Ciclos completos de proyectos que forman el bucle. */
+export const loopCycles = (projectCount: number): number => Math.max(2, Math.ceil(MIN_CARDS / projectCount));
+
 export const loopRank = (val: number, count: number): number =>
-  count <= 0 ? 0 : -1 + ((((val - -1) % count) + count) % count);
+  count <= 0 ? 0 : MIN_RANK + ((((val - MIN_RANK) % count) + count) % count);
 
 const hermite = (dist: number): number => {
   const t = Math.min(Math.abs(dist), 1);
@@ -49,6 +63,7 @@ export function computeLayout(offset: number, count: number, b: GalleryBounds): 
       left: b.width / 2 + x - side / 2,
       top: b.height / 2 - y - side / 2,
       side,
+      rank: rk,
     };
   });
 }

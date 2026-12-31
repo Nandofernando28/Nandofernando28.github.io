@@ -31,7 +31,7 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
   const pill = createHoverPill(byId('hover-pill-mask', HTMLDivElement), byId('hover-pill-box', HTMLDivElement));
 
   const M = projects.length;
-  const instanceCount = planeEls.length; // dos ciclos completos de proyectos
+  const instanceCount = planeEls.length; // varios ciclos completos de proyectos
 
   const state = {
     bounds: { width: 800, height: 320, gutter: 12 } as GalleryBounds,
@@ -53,8 +53,8 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
   let scrollAberrX = 0; // Aberración horizontal global por velocidad
   const planeAberr: Vec2[] = planeEls.map(() => ({ x: 0, y: 0 })); // Aberración local por tarjeta
   const entrance = planeEls.map((_, idx) => ({
-    p: reduceMotion || loopRank(idx, instanceCount) < 0 ? 1 : 0,
-    delay: Math.max(0, loopRank(idx, instanceCount)) * 0.08,
+    p: reduceMotion ? 1 : 0,
+    delay: Math.abs(loopRank(idx, instanceCount)) * 0.08,
   }));
   let entranceElapsed = -0.25; // Pequeña espera inicial (PHASE_GALLERY = 0.3s)
 
@@ -63,13 +63,14 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
   let snapProgress = 0;
   let snapDuration = SNAP_DURATION;
 
-  let screenRects: PlaneRect[] = [];
-
   function updateHoverPill() {
-    const rect = state.pointerIsMouse && state.hoveredPlane >= 0 ? screenRects[state.hoveredPlane] : undefined;
-    pill.update(rect ? { left: rect.left, top: rect.top, width: rect.side, height: rect.side } : null, {
-      x: state.pointerClient.x - state.boundsRect.left,
-      y: state.pointerClient.y - state.boundsRect.top,
+    const { left, top } = state.boundsRect;
+    const plane = state.pointerIsMouse ? planeEls[state.hoveredPlane] : undefined;
+    // Medida en pantalla: con profundidad, la cara que se ve no coincide con la caja de la tarjeta
+    const rect = plane && (plane.querySelector('.depth-cube-front') ?? plane).getBoundingClientRect();
+    pill.update(rect ? { left: rect.left - left, top: rect.top - top, width: rect.width, height: rect.height } : null, {
+      x: state.pointerClient.x - left,
+      y: state.pointerClient.y - top,
     });
   }
 
@@ -99,15 +100,16 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
   }));
 
   function renderFrame() {
-    screenRects = computeLayout(state.offset, instanceCount, state.bounds).map((r, i) => {
+    const rects = computeLayout(state.offset, instanceCount, state.bounds).map((r, i): PlaneRect => {
       const { dx, dy } = entranceOffset(entrance[i]!.p, state.bounds);
-      return { left: r.left + dx, top: r.top - dy, side: r.side };
+      return { ...r, left: r.left + dx, top: r.top - dy };
     });
 
     planes.forEach((plane, i) => {
       const { el, summary, red, blue } = plane;
-      const rect = screenRects[i]!;
+      const rect = rects[i]!;
       el.style.transform = `translate3d(${rect.left.toFixed(2)}px, ${rect.top.toFixed(2)}px, 0)`;
+      el.style.setProperty('--rank', rect.rank.toFixed(3)); // La profundidad sale de aquí (depth.css)
       const size = `${rect.side.toFixed(2)}px`;
       if (size !== plane.size) {
         plane.size = size;

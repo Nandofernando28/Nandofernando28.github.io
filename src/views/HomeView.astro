@@ -4,11 +4,13 @@ import { Image } from 'astro:assets';
 import portraitAsset from '../assets/portrait-jfmc.jpg';
 import ContactPane from '../components/ContactPane.astro';
 import SiteNav from '../components/SiteNav.astro';
+import DepthControl from '../components/DepthControl.astro';
 import Dialog from '../components/Dialog.astro';
 import HoverPill from '../components/HoverPill.astro';
 import { siteConfig } from '../data/site';
 import { projects as projectData } from '../data/projects';
 import { localePath, ui, type Lang } from '../i18n/ui';
+import { loopCycles } from '../scripts/home/gallery-layout';
 import type { HomePageData, HomeProject, HomeStrings } from '../scripts/home/types';
 
 interface Props {
@@ -28,6 +30,7 @@ const projects: HomeProject[] = projectData.map((p) => ({
 }));
 const [firstProject] = projects;
 if (!firstProject) throw new Error('La portada necesita al menos un proyecto en src/data/projects.ts');
+const cards = Array.from({ length: loopCycles(projects.length) }, () => projects).flat();
 
 // Solo los textos que usa el script
 const strings: HomeStrings = {
@@ -43,6 +46,17 @@ const strings: HomeStrings = {
   pause: t.pause,
   parade: t.parade,
   morph: t.morph,
+  depthOn: t.depthOn,
+  depthOff: t.depthOff,
+  depthNote: t.depthNote,
+  depthAsking: t.depthAsking,
+  depthLoading: t.depthLoading,
+  depthActive: t.depthActive,
+  depthUnseen: t.depthUnseen,
+  depthOnlyCamera: t.depthOnlyCamera,
+  depthDenied: t.depthDenied,
+  depthMissing: t.depthMissing,
+  depthFailed: t.depthFailed,
 };
 
 const pageData: HomePageData = { projects, strings, labHref };
@@ -63,7 +77,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
       <feBlend in="redGreen" in2="blue" mode="screen" />
     </filter>
 
-    {Array.from({ length: projects.length * 2 }).map((_, idx) => (
+    {cards.map((_, idx) => (
       <filter id={`card-split-${idx}`} x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
         <feOffset id={`card-red-${idx}`} in="SourceGraphic" dx="0" dy="0" result="redShift" />
         <feColorMatrix in="redShift" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
@@ -269,6 +283,9 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
             </div>
           </div>
 
+          <div class="flex flex-col gap-2">
+          <DepthControl lang={lang} />
+
           <!-- Cuadrícula: Animación ASCII de la Evolución Humana -->
           <div
             id="ascii-terminal-window"
@@ -277,7 +294,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
           >
             <!-- Cabecera de la cuadrícula -->
             <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 max-lg:gap-y-4 pointer-coarse:gap-y-4 px-3 py-2 border-b border-[var(--color-line)] text-xs font-mono uppercase tracking-widest text-[var(--color-muted)]">
-              <span class="text-[var(--color-ink)] font-semibold">{t.evolutionTitle}</span>
+              <span class="text-[var(--color-ink)] font-semibold tracking-wider">{t.evolutionTitle}</span>
               <div class="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <button
                   id="ascii-mode-btn"
@@ -316,6 +333,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
               </span>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- COLUMNA DERECHA INFERIOR (GalleryCanvas con Física Continua Hermite + HoverPill + RGB Split) -->
@@ -337,9 +355,9 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
             <!-- Sonda oculta para medir --gutter en px -->
             <div id="gutter-probe" style="width: var(--gutter); height: 0; position: absolute; visibility: hidden;"></div>
 
-            <!-- Planos del carrusel (2 ciclos completos para loop infinito continuo sin costuras) -->
+            <!-- Planos del carrusel (varios ciclos completos para loop infinito continuo sin costuras) -->
             <div id="gallery-planes-layer" aria-hidden="true" class="absolute inset-0">
-              {[...projects, ...projects].map((proj, slotIdx) => {
+              {cards.map((proj, slotIdx) => {
                 const projIdx = slotIdx % projects.length;
                 return (
                   <article

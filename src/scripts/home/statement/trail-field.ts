@@ -12,6 +12,15 @@ export type GL = WebGLRenderingContext | WebGL2RenderingContext;
 export const isWebGL2 = (gl: GL): gl is WebGL2RenderingContext =>
   typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
 
+/** Rastro de una celda: desplazamiento (en uv, crece hacia arriba) y velocidad de 0 a 1. */
+export interface TrailSample {
+  x: number;
+  y: number;
+  speed: number;
+}
+
+export type TrailField = ReturnType<typeof createTrailField>;
+
 export function createTrailField(gl: GL) {
   // Sin texturas float se codifica en bytes
   const floatTex = isWebGL2(gl) || Boolean(gl.getExtension('OES_texture_float'));
@@ -180,6 +189,29 @@ export function createTrailField(gl: GL) {
     texture,
     floatTex,
     step,
+    grid: () => ({ width: gridW, height: gridH }),
+    /** El mismo desenfoque de 9 muestras que hace el shader, en el centro de una celda. */
+    blurred(col: number, row: number, aspectScaleY: number, out: TrailSample) {
+      const dx = Math.floor(PARAMS.trailBlurRadius * gridW + 0.5);
+      const dy = Math.floor(PARAMS.trailBlurRadius * aspectScaleY * gridH + 0.5);
+      let x = 0;
+      let y = 0;
+      let speed = 0;
+      for (let j = -1; j <= 1; j++) {
+        const r = Math.max(0, Math.min(gridH - 1, row + j * dy));
+        for (let i = -1; i <= 1; i++) {
+          const c = Math.max(0, Math.min(gridW - 1, col + i * dx));
+          const weight = (i === 0 ? 2 : 1) * (j === 0 ? 2 : 1);
+          const idx = 4 * (r * gridW + c);
+          x += trailData[idx]! * weight;
+          y += trailData[idx + 1]! * weight;
+          speed += trailData[idx + 2]! * weight;
+        }
+      }
+      out.x = x / 16;
+      out.y = y / 16;
+      out.speed = speed / 16;
+    },
     /** Reasigna la textura solo si cambia el tamaño de la rejilla. */
     resize(width: number, height: number) {
       if (width !== gridW || height !== gridH) allocate(width, height);

@@ -1,0 +1,341 @@
+/* Profundidad de la portada. Solo actúa cuando el script marca <html data-depth>; sin él queda plana. */
+@media (scripting: none) {
+  .depth-control {
+    display: none;
+  }
+}
+
+[data-depth] {
+  --room-line: #625e5e;
+  --panel: color-mix(in srgb, #262424 38%, transparent);
+  /* Desenfocadas, las líneas de 2px de la pared se perderían: se realzan los tonos oscuros y se limita el brillo de los cubos */
+  --panel-blur: blur(4px) brightness(2.4) contrast(2) brightness(0.44) saturate(0.7);
+}
+
+/* ----- Una sola habitación detrás de toda la página ----- */
+.depth-page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* Lo que asome por los bordes no debe crear desplazamiento */
+}
+
+.depth-room {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Trozos de letra del titular: delante de las paredes, detrás de las cajas y de los cristales */
+.depth-fragments {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Los que vienen hacia quien mira pasan por delante de todo */
+.depth-fragments-front {
+  z-index: 40;
+}
+
+/* ----- Barra superior y recuadros de la izquierda: cristal esmerilado delante de la habitación ----- */
+.depth-page > header,
+[data-depth] .rail-cell::before {
+  background-color: var(--panel);
+  backdrop-filter: var(--panel-blur);
+}
+
+/* Las etiquetas grises deben leerse también con una caja amarilla detrás */
+[data-depth] .rail-cell {
+  --color-muted: #dedcdc;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-depth] {
+    --panel: var(--color-bg);
+    --panel-blur: none;
+  }
+}
+
+[data-depth] .rail-cell {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Llega al borde de la ventana y a la línea vertical; apilado, ocupa todo el ancho */
+[data-depth] .rail-cell::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--marge-x) * -1);
+}
+
+@media (min-width: 1024px) {
+  [data-depth] .rail-cell::before {
+    right: calc(var(--gutter) * -1 - 1px);
+    border-right: 1px solid var(--color-line);
+  }
+
+  /* Los cubos pasan por detrás */
+  [data-depth] #work .rail-cell {
+    z-index: 1;
+  }
+}
+
+[data-depth] #ascii-terminal-window {
+  background-color: var(--color-bg);
+}
+
+/* Los textos del titular quedan por delante de los cubos que asoman desde abajo */
+[data-depth] [data-home-line='divider'] {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  /* La línea horizontal solo separa los dos recuadros de la izquierda */
+  [data-depth] [data-home-line='divider'] {
+    border-bottom-color: transparent;
+  }
+
+  [data-depth] [data-home-line='divider']::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--rail-lift) - 1px);
+    left: 0;
+    width: calc(var(--marge-x) + (var(--col) + var(--gutter)) * 3);
+    height: 1px;
+    background-color: var(--color-line);
+  }
+}
+
+/* Cuadrícula en las cinco paredes; `--u` y `--v` son el lado del cuadro en cada eje de la pared */
+.depth-wall {
+  --line: 2px;
+  position: absolute;
+  background:
+    var(--fog, linear-gradient(transparent, transparent)),
+    linear-gradient(90deg, var(--room-line) var(--line), transparent var(--line)) 0 0 / var(--u) 100%,
+    linear-gradient(var(--room-line) var(--line), transparent var(--line)) 0 0 / 100% var(--v),
+    var(--color-bg);
+}
+
+.depth-wall-back {
+  --u: var(--cell-x);
+  --v: var(--cell-y);
+  --fog: linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3));
+  inset: 0;
+  transform: translateZ(calc(var(--room-depth) * -1));
+  /* Cierra la cuadrícula por la derecha y por abajo */
+  box-shadow: inset calc(var(--line) * -1) calc(var(--line) * -1) 0 color-mix(in srgb, var(--room-line) 70%, #000);
+}
+
+.depth-wall-left,
+.depth-wall-right {
+  --u: var(--cell-x);
+  --v: var(--cell-y);
+  --fog: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.3));
+  top: 0;
+  width: var(--room-depth);
+  height: 100%;
+  transform-origin: 0 0;
+  transform: rotateY(90deg);
+}
+
+.depth-wall-left { left: 0; }
+.depth-wall-right { left: 100%; }
+
+.depth-wall-top,
+.depth-wall-bottom {
+  --u: var(--cell-x);
+  --v: var(--cell-x);
+  --fog: linear-gradient(transparent, rgb(0 0 0 / 0.3));
+  left: 0;
+  width: 100%;
+  height: var(--room-depth);
+  transform-origin: 0 0;
+  transform: rotateX(-90deg);
+}
+
+.depth-wall-top { top: 0; }
+.depth-wall-bottom { top: 100%; }
+
+/* ----- Proyectos como cubos ----- */
+/* Sin recorte propio: los cubos asoman hacia el titular y pasan tras el recuadro izquierdo hasta el borde de la ventana */
+[data-depth] #gallery-bounds,
+[data-depth] #work .main-cell {
+  overflow: visible;
+}
+
+/* Apilado, lo que hay justo encima es la animación ASCII: ahí no deben asomar */
+@media (max-width: 1023px) {
+  [data-depth] #work .main-cell {
+    overflow-y: clip;
+  }
+}
+
+/* La capa está en z = 0, delante de las caras laterales: no debe quedarse con sus clics */
+[data-depth] #gallery-planes-layer {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* `contain: paint`, `overflow` y `filter` aplanan el 3D: el filtro se pasa a la cara frontal */
+[data-depth] .gallery-plane {
+  display: block;
+  padding: 0;
+  overflow: visible;
+  contain: layout;
+  filter: none !important;
+  background: none !important;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}
+
+.depth-cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50% calc(var(--side) / -2);
+  transform: translate3d(calc(var(--rank, 0) * var(--side) * 0.1), 0, calc(var(--behind) * -1)) rotateY(var(--tilt, 0deg));
+
+  /* Escalonados: a ambos lados del central, cada puesto queda más al fondo y más oscuro, sin atravesar la pared.
+     La perspectiva los junta; el desplazamiento lateral evita que uno tape el título del siguiente */
+  --steps: max(var(--rank, 0), var(--rank, 0) * -1);
+  --behind: min(var(--steps) * var(--cell-x) * 1.5, var(--room-depth) - var(--side));
+  --tone: color-mix(in srgb, var(--cube), #000 calc(min(var(--steps), 4) * 7%));
+}
+
+.depth-cube-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  overflow: hidden;
+  background-color: var(--tone);
+}
+
+@media (min-width: 640px) {
+  .depth-cube-front {
+    padding: 1.5rem;
+  }
+}
+
+.depth-face {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.depth-face-left,
+.depth-face-right {
+  top: 0;
+  width: var(--side);
+  height: 100%;
+  transform: rotateY(90deg);
+  background-color: color-mix(in srgb, var(--tone) 66%, #000);
+}
+
+.depth-face-left { left: 0; }
+.depth-face-right { left: 100%; }
+
+.depth-face-top,
+.depth-face-bottom {
+  left: 0;
+  width: 100%;
+  height: var(--side);
+  transform: rotateX(-90deg);
+}
+
+.depth-face-top {
+  top: 0;
+  /* Oscura: los textos del titular pueden quedar delante */
+  background-color: color-mix(in srgb, var(--tone) 48%, #000);
+}
+
+.depth-face-bottom {
+  top: 100%;
+  background-color: color-mix(in srgb, var(--tone) 40%, #000);
+  box-shadow: 0 0 48px 6px rgb(0 0 0 / 0.55);
+}
+
+/* ----- Interruptor de la cámara ----- */
+.depth-card {
+  --row: 0.5rem;
+  padding: 0.75rem;
+}
+
+#depth-status {
+  margin-top: var(--row);
+  padding-top: var(--row);
+}
+
+/* Hace sitio al interruptor: la línea entre los dos recuadros de la izquierda sube, sin mover la parte derecha */
+@media (min-width: 1024px) {
+  [data-depth] {
+    --rail-lift: clamp(56px, 270px - 44svh + 8vw, 84px);
+  }
+
+  [data-depth] [data-home-line='divider'] .rail-cell {
+    height: calc(100% - var(--rail-lift));
+  }
+
+  [data-depth] #work .rail-cell {
+    height: calc(100% + var(--rail-lift));
+    margin-top: calc(var(--rail-lift) * -1);
+  }
+
+  /* La sección de arriba queda por delante: no debe tapar los clics de la parte que sube */
+  [data-depth] [data-home-line='divider'],
+  [data-depth] [data-home-line='divider'] > .container-jmr {
+    pointer-events: none;
+  }
+
+  [data-depth] [data-home-line='divider'] :is(.rail-cell, .main-cell) {
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1100px) {
+  [data-depth] {
+    --rail-lift: 100px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 780px) {
+  .depth-card {
+    --row: 0.375rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+.depth-card {
+  transition: transform 160ms ease-out;
+}
+
+.depth-card:has(#depth-toggle:active) {
+  transform: scale(0.98);
+}
+
+.depth-card:has(#depth-toggle:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+#depth-toggle:focus-visible {
+  outline: none;
+}
+
+/* Con colores forzados no hay volumen que distinguir */
+@media (forced-colors: active) {
+  .depth-room,
+  .depth-fragments,
+  .depth-face {
+    display: none;
+  }
+}

@@ -5,7 +5,11 @@
  */
 import { byId } from '../../shared/dom';
 import type { Vec2 } from '../../shared/motion';
+import type { DepthSpace } from '../depth/scene';
+import { createFragments, LIFT_SPEED } from './fragments';
+import { bindInk } from './ink';
 import { PARAMS } from './params';
+import { linkProgram } from './program';
 import { FS_SRC, VS_SRC } from './shaders';
 import { createStatementText } from './text';
 import { createTrailField, type GL } from './trail-field';
@@ -13,50 +17,19 @@ import { createTrailField, type GL } from './trail-field';
 const UNIFORMS = [
   'uTrailTex',
   'uSourceTex',
-  'uTime',
   'uWarpStrength',
+  'uLiftSpeed',
+  'uGrid',
   'uTrailBlurRadius',
-  'uTrailBloomEdge',
-  'uTrailBloomExponent',
-  'uNoiseScale',
-  'uNoiseSpeed',
-  'uThresholdNoise',
-  'uInkNoiseAmount',
   'uIntroReveal',
   'uIntroBlur',
-  'uAspectScaleY',
   'uIsFloatTex',
-  'uCoreColor',
-  'uTrailColorLow',
-  'uTrailColorMid',
-  'uTrailColorHigh',
 ] as const;
 
-function compileShader(gl: GL, type: number, src: string) {
-  const sh = gl.createShader(type);
-  if (!sh) return null;
-  gl.shaderSource(sh, src);
-  gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    console.error(gl.getShaderInfoLog(sh));
-    gl.deleteShader(sh);
-    return null;
-  }
-  return sh;
-}
-
-/** Programa enlazado sobre un quad a pantalla completa, o null si falla. */
+/** Programa del titular sobre un quad a pantalla completa, o null si falla. */
 function createProgram(gl: GL) {
-  const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
-  const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
-  if (!vs || !fs) return null;
-
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
+  const prog = linkProgram(gl, VS_SRC, FS_SRC);
+  if (!prog) return null;
 
   const quadBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -67,7 +40,8 @@ function createProgram(gl: GL) {
   return prog;
 }
 
-export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }): void {
+/** Sin `space` (la escena 3D no arrancó) el efecto queda en el plano, como antes. */
+export function initStatementTrail({ reduceMotion, space }: { reduceMotion: boolean; space?: DepthSpace }): void {
   if (reduceMotion) return; // Queda el texto del DOM
   const headingEl = byId('statement-heading', HTMLHeadingElement);
   const innerEl = byId('statement-text-inner', HTMLSpanElement);
@@ -85,8 +59,11 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     WebGLUniformLocation | null
   >;
 
+  const setInk = bindInk(gl, prog);
   const field = createTrailField(gl);
   const text = createStatementText(gl, { heading: headingEl, inner: innerEl, canvas });
+
+  const fragments = space ? createFragments(space) : null;
 
   let aspectScaleY = 1.0;
   let canvasBounds = { left: 0, top: 0, width: 1, height: 1 };
@@ -98,6 +75,7 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     });
     if (!painted) return;
     canvasBounds = painted;
+    fragments?.setLetters(text.source, field.grid());
     // Ocultar el texto DOM visualmente (manteniéndolo accesible y ocupando su flujo)
     headingEl.style.opacity = '0';
   }
@@ -116,6 +94,7 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     rafId = null;
     canvas.hidden = true;
     headingEl.style.opacity = '';
+    fragments?.clear();
   });
 
   function updateBoundsOnly() {
@@ -147,6 +126,7 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     if (!gl || gl.isContextLost()) return;
     const dt = Math.min((now - lastFrame) / 1000, 1 / 24);
     lastFrame = now;
+    const seconds = (now - startTime) * 0.001;
 
     // Barrido virtual inicial (intro)
     let activePtr = rawPointer;
@@ -176,6 +156,8 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     }
 
     const maxEnergy = field.step(activePtr, dt);
+    if (fragments) updateBoundsOnly(); // El titular se desplaza con el punto de vista
+    const scattered = fragments?.draw(field, canvasBounds, { seconds, dt, aspectScaleY, introReveal }) ?? false;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -184,26 +166,15 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     gl.useProgram(prog);
-    gl.uniform1f(uLoc.uTime, (now - startTime) * 0.001);
+    setInk(seconds, aspectScaleY);
     gl.uniform1f(uLoc.uWarpStrength, PARAMS.warpStrength);
+    gl.uniform1f(uLoc.uLiftSpeed, fragments ? LIFT_SPEED : 0);
+    const grid = field.grid();
+    gl.uniform2f(uLoc.uGrid, grid.width, grid.height);
     gl.uniform1f(uLoc.uTrailBlurRadius, PARAMS.trailBlurRadius);
-    gl.uniform1f(uLoc.uTrailBloomEdge, PARAMS.trailBloomEdge);
-    gl.uniform1f(uLoc.uTrailBloomExponent, PARAMS.trailBloomExponent);
-    gl.uniform1f(uLoc.uNoiseScale, PARAMS.noiseScale);
-    gl.uniform1f(uLoc.uNoiseSpeed, PARAMS.noiseSpeed);
-    gl.uniform1f(uLoc.uThresholdNoise, PARAMS.thresholdNoise);
-    gl.uniform1f(uLoc.uInkNoiseAmount, PARAMS.inkNoiseAmount);
     gl.uniform1f(uLoc.uIntroReveal, introReveal);
     gl.uniform1f(uLoc.uIntroBlur, PARAMS.introBlur);
-    gl.uniform1f(uLoc.uAspectScaleY, aspectScaleY);
     gl.uniform1f(uLoc.uIsFloatTex, field.floatTex ? 1.0 : 0.0);
-
-    // Colores: Tinta #f9fafb y rampa luminosa de mecha de fósforo (Naranja vivo -> Ámbar -> Amarillo brillante)
-    // Low: #FF4D1A (1.0, 0.302, 0.102) -> Mid: #FF9419 (1.0, 0.580, 0.098) -> High: #FFE63B (1.0, 0.902, 0.231)
-    gl.uniform3f(uLoc.uCoreColor, 0.976, 0.98, 0.984);
-    gl.uniform3f(uLoc.uTrailColorLow, 1.0, 0.302, 0.102);
-    gl.uniform3f(uLoc.uTrailColorMid, 1.0, 0.58, 0.098);
-    gl.uniform3f(uLoc.uTrailColorHigh, 1.0, 0.902, 0.231);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, field.texture);
@@ -215,7 +186,7 @@ export function initStatementTrail({ reduceMotion }: { reduceMotion: boolean }):
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    if (introT < 1 || rawPointer !== null || maxEnergy > 0.002) {
+    if (introT < 1 || rawPointer !== null || maxEnergy > 0.002 || scattered) {
       rafId = requestAnimationFrame(renderStatementTrail);
     } else {
       rafId = null;
