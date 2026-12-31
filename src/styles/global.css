@@ -497,7 +497,7 @@ html[data-loader-active] .reveal-dot {
    TEXTURA DE GRANO ANALÓGICO (Grain Overlay)
    ========================================= */
 .background-grain {
-  z-index: 50;
+  z-index: 101; /* Por encima del loader (100): la N también lleva grano */
   opacity: 1;
   mix-blend-mode: hard-light;
   pointer-events: none;
