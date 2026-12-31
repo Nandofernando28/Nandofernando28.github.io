@@ -318,7 +318,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
             <!-- Pantalla ASCII integrada directamente en la cuadrícula -->
             <div class="@container p-3 overflow-x-auto overflow-y-hidden">
               <!-- min-h: 8 líneas (6 del dibujo, suelo y leyenda) x 1.12, para que no crezca al pintarse.
-                   Letra: 54 columnas a 0,6em caben siempre en el recuadro -->
+                   Letra: las 54 columnas (TOTAL_COLS) a 0,6em son 32,4em; 32,6 deja holgura para que quepan siempre -->
               <pre
                 id="ascii-screen"
                 role="img"
@@ -338,7 +338,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
         </div>
 
         <!-- COLUMNA DERECHA INFERIOR (GalleryCanvas con Física Continua Hermite + HoverPill + RGB Split) -->
-        <div class="relative col-span-full lg:col-start-4 lg:col-end-13 main-cell flex h-full min-h-[300px] lg:min-h-0 flex-col lg:-mr-[var(--marge-x)] overflow-hidden">
+        <div class="relative col-span-full lg:col-start-4 lg:col-end-13 main-cell flex h-full min-h-0 flex-col lg:-mr-[var(--marge-x)] overflow-hidden">
           <!-- Contador Superior Derecho (01/05). Apilado, en su propia franja: los cubos del fondo pasan por esa esquina -->
           <span class="t-ui max-lg:static max-lg:self-end max-lg:mb-6 absolute top-vw-16 right-[var(--marge-x)] text-[var(--color-ink)] z-20 pointer-events-none">
             <span class="home-reveal-mask">
@@ -348,7 +348,7 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
             </span>
           </span>
 
-          <!-- Escenario de Galería con Física Continua -->
+          <!-- Escenario de Galería con Física Continua. Apilado, 276px es su alto mínimo y el lado del cubo central -->
           <div
             id="gallery-bounds"
             class="relative flex-1 min-h-0 max-lg:min-h-[276px] w-full overflow-hidden select-none cursor-grab touch-pan-y touch-pinch-zoom"
@@ -376,17 +376,17 @@ const pageDataJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
                     <!-- Visual / Mockup Arquitectónico Central -->
                     <div class="my-auto py-1 z-10 pointer-events-none">
                       <div class="font-mono text-xs mb-1">0{projIdx + 1}</div>
-                      <h2 class="font-bold text-lg sm:text-2xl lg:text-[26px] tracking-tight leading-tight m-0">
+                      <h2 class="font-bold [--title-max:18px] sm:[--title-max:24px] lg:[--title-max:26px] text-(length:--title-max) tracking-tight leading-tight m-0">
                         {/* Los nombres de una sola palabra larga se parten aquí si no caben: ControlaTu·Obra */}
                         {proj.title.split(/(?<=tu)(?=obra|maquina)/i).map((parte, i) => <>{i > 0 && <wbr />}{parte}</>)}
                       </h2>
-                      <p class="card-summary text-xs sm:text-sm mt-2 line-clamp-2 max-w-[28ch] leading-snug">
+                      <p class="card-summary opacity-[var(--summary-show,1)] text-xs sm:text-sm mt-2 line-clamp-2 max-w-[28ch] leading-snug">
                         {proj.summary}
                       </p>
                     </div>
 
                     <!-- Pie de la tarjeta: Stack pills -->
-                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-current/20 z-10 pointer-events-none">
+                    <div class="flex items-center gap-2 pt-2.5 border-t border-current/20 z-10 pointer-events-none">
                       <div class="flex h-5 min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-hidden">
                         {proj.stack.slice(0, 2).map((tech) => (
                           <span class="max-w-full shrink-0 truncate px-2 py-0.5 text-xs font-mono uppercase tracking-wider bg-black/20 rounded-sm">

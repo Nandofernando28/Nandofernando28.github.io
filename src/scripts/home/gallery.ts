@@ -117,12 +117,10 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
         el.style.height = size;
       }
 
-      // Escalar sutilmente el resumen interno según si la tarjeta se acerca al 100%
+      // El resumen aparece según la tarjeta se acerca al 100%: opacidad en HomeView.astro, altura en depth.css
       if (summary) {
         const ratio = (rect.side / state.bounds.height - MIN_SIDE_RATIO) / 0.38;
-        const show = String(Math.max(0, Math.min(1, ratio)));
-        summary.style.opacity = show;
-        summary.style.setProperty('--show', show); // Su altura también sale de aquí (depth.css)
+        summary.style.setProperty('--summary-show', String(Math.max(0, Math.min(1, ratio))));
       }
 
       // Aplicar filtro SVG de aberración cromática por velocidad + cursor (uAberr)
