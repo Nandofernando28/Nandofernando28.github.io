@@ -219,6 +219,10 @@
   padding: clamp(0.75rem, var(--side) * 0.09, 1.5rem); /* El tope se alcanza con un lado de 267 px: el central no cambia */
   overflow: hidden;
   background-color: var(--tone);
+  /* Capa propia también en reposo, cuando se va el filtro. Sin ella los textos (z-10) quedan como capas sueltas
+     en el mismo plano 3D que la cara, y Safari puede pintar la cara encima */
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 /* El título encoge con el cubo para no cortarse en los laterales. `--title-max` viene de HomeView.astro;
