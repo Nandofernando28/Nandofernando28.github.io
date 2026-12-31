@@ -171,10 +171,10 @@
   overflow: visible;
 }
 
-/* Apilado, lo que hay justo encima es la animación ASCII: ahí no deben asomar */
+/* Apilado, justo encima están el contador y la animación ASCII: ahí no deben asomar. A los lados, sin recorte */
 @media (max-width: 1023px) {
-  [data-depth] #work .main-cell {
-    overflow-y: clip;
+  [data-depth] #gallery-bounds {
+    clip-path: inset(calc(var(--grid-pad) * -1) -100vw);
   }
 }
 
@@ -216,15 +216,23 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.25rem;
+  padding: clamp(0.75rem, var(--side) * 0.09, 1.5rem); /* El tope se alcanza con un lado de 267 px: el central no cambia */
   overflow: hidden;
   background-color: var(--tone);
 }
 
-@media (min-width: 640px) {
-  .depth-cube-front {
-    padding: 1.5rem;
-  }
+/* El título encoge con el cubo para no cortarse en los laterales. `--title-max` viene de HomeView.astro;
+   con 0.11, los 26 px se alcanzan con un lado de 237 px, así que en el central manda siempre el tope */
+.depth-cube-front h2 {
+  font-size: min(var(--title-max), var(--side) * 0.11);
+  line-height: 1.15;
+}
+
+/* En los laterales no se ve: tampoco debe ocupar sitio. `--summary-show` (0 a 1) lo escribe gallery.ts.
+   3em: sus dos líneas (2,75em) con holgura; 0.5rem: el mismo margen que lleva en HomeView.astro */
+.depth-cube-front .card-summary {
+  max-height: calc(var(--summary-show, 1) * 3em);
+  margin-top: calc(var(--summary-show, 1) * 0.5rem);
 }
 
 .depth-face {
