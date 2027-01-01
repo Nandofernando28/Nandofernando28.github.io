@@ -144,7 +144,7 @@ export const FS_SRC = `
 
   uniform sampler2D uTrailTex;
   uniform float uWarpStrength;
-  uniform float uLiftSpeed; // Con habitación: desde esta velocidad la celda la dibuja fragments.ts
+  uniform float uLiftSpeed; // Con WebGL2: desde esta velocidad la celda la dibuja fragments.ts
   uniform vec2 uGrid;
   uniform float uTrailBlurRadius;
   uniform float uIsFloatTex;

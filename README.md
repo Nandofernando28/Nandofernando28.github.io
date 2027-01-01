@@ -15,7 +15,7 @@ Portafolio personal y archivo de proyectos de **Fernando Morán** (Desarrollador
   - Pincel con forma propia sobre las letras, con rampa de color de naranja a amarillo según la velocidad, ruido Simplex 3D y grano.
   - Usa WebGL2 con textura en punto flotante (`RGBA32F`) y, si no está, WebGL1. Sin WebGL queda el texto normal.
 - **Portada con profundidad**:
-  - Toda la ventana es una habitación con cuadrícula y cada proyecto es un cubo; las cajas se escalonan hacia el fondo a ambos lados de la central y el rastro del titular sale del plano y se dispersa al azar por ese mismo espacio (`src/scripts/home/statement/fragments.ts`). La barra y los recuadros de la izquierda quedan planos por delante, como cristal esmerilado. Está hecho con transformaciones 3D de CSS sobre el mismo HTML, sin motor 3D.
+  - Toda la ventana es una habitación con cuadrícula y cada proyecto es un cubo; las cajas se escalonan hacia el fondo a ambos lados de la central y el rastro del titular sale del plano y se dispersa al azar por ese mismo espacio (`src/scripts/home/statement/fragments.ts`). La barra y los recuadros de la izquierda quedan planos por delante, como cristal esmerilado. Está hecho con HTML y transformaciones 3D de CSS, sin motor 3D. Sin JavaScript, los proyectos quedan en una fila que se desplaza.
   - El punto de vista sigue al ratón o, si se activa la cámara, a la posición de la cabeza (MediaPipe Face Landmarker). El vídeo se procesa en el navegador; la librería (unos 7 MB) solo se descarga al pulsar el botón.
   - `@mediapipe/tasks-vision` está fijado a 0.10.35: las versiones 1.x envían métricas de uso a Google.
 - **Evolución Humana en ASCII**:
