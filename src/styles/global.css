@@ -1,7 +1,28 @@
 @import "tailwindcss";
 
+/* Inter Tight (SIL OFL), servida desde el propio sitio. Todo el texto usa 600 o 700:
+   el rango evita que los textos sin peso explícito salgan en 400. */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 700;
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+/* Flechas */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 700;
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-extra-wght-normal.woff2') format('woff2');
+  unicode-range: U+2190, U+2192, U+2194-2199;
+}
+
 @theme {
-  --font-display: "neue-haas-grotesk-display", 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Inter Tight', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 }
