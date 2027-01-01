@@ -57,7 +57,9 @@ export function createStatementText(gl: GL, { heading, inner, canvas }: TextElem
       sourceCtx.letterSpacing = cs.letterSpacing;
     }
     sourceCtx.fillStyle = '#ffffff';
-    sourceCtx.textBaseline = 'top';
+    // Línea base real de la fuente: 'top' depende de cada tipografía y desplazaba las letras respecto al DOM
+    sourceCtx.textBaseline = 'alphabetic';
+    const ascent = sourceCtx.measureText('H').fontBoundingBoxAscent;
 
     // Medir cada fragmento desde el nodo de texto del DOM para alineación tipográfica exacta.
     // Se separa tras los guiones: "full-stack" puede partirse entre dos líneas
@@ -74,7 +76,7 @@ export function createStatementText(gl: GL, { heading, inner, canvas }: TextElem
         const r = range.getBoundingClientRect();
         const wx = r.left - innerRect.left;
         const wy = r.top - innerRect.top;
-        sourceCtx.fillText(match[0], PAD + wx, PAD + wy);
+        sourceCtx.fillText(match[0], PAD + wx, PAD + wy + ascent);
       }
     }
 
