@@ -65,9 +65,9 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
 
   function updateHoverPill() {
     const { left, top } = state.boundsRect;
-    const plane = state.pointerIsMouse ? planeEls[state.hoveredPlane] : undefined;
-    // Medida en pantalla: con profundidad, la cara que se ve no coincide con la caja de la tarjeta
-    const rect = plane && (plane.querySelector('.depth-cube-front') ?? plane).getBoundingClientRect();
+    const plane = state.pointerIsMouse ? planes[state.hoveredPlane] : undefined;
+    // Medida en pantalla: la cara que se ve no coincide con la caja de la tarjeta
+    const rect = plane?.front.getBoundingClientRect();
     pill.update(rect ? { left: rect.left - left, top: rect.top - top, width: rect.width, height: rect.height } : null, {
       x: state.pointerClient.x - left,
       y: state.pointerClient.y - top,
@@ -93,6 +93,7 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
   // Nodos de cada tarjeta, buscados una sola vez
   const planes = planeEls.map((el, i) => ({
     el,
+    front: el.querySelector<HTMLElement>('.depth-cube-front')!,
     summary: el.querySelector<HTMLElement>('.card-summary'),
     red: document.getElementById(`card-red-${i}`),
     blue: document.getElementById(`card-blue-${i}`),
@@ -106,15 +107,14 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
     });
 
     planes.forEach((plane, i) => {
-      const { el, summary, red, blue } = plane;
+      const { el, front, summary, red, blue } = plane;
       const rect = rects[i]!;
       el.style.transform = `translate3d(${rect.left.toFixed(2)}px, ${rect.top.toFixed(2)}px, 0)`;
       el.style.setProperty('--rank', rect.rank.toFixed(3)); // La profundidad sale de aquí (depth.css)
       const size = `${rect.side.toFixed(2)}px`;
       if (size !== plane.size) {
         plane.size = size;
-        el.style.width = size;
-        el.style.height = size;
+        el.style.setProperty('--side', size);
       }
 
       // El resumen aparece según la tarjeta se acerca al 100%: opacidad en HomeView.astro, altura en depth.css
@@ -133,10 +133,10 @@ function createGalleryEngine({ projects, strings, reduceMotion }: GalleryOptions
           red.setAttribute('dy', totalAberrY.toFixed(2));
           blue.setAttribute('dx', (-totalAberrX).toFixed(2));
           blue.setAttribute('dy', (-totalAberrY).toFixed(2));
-          el.style.filter = `url(#card-split-${i})`;
+          front.style.filter = `url(#card-split-${i})`;
         }
       } else {
-        el.style.filter = '';
+        front.style.filter = '';
       }
     });
 

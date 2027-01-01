@@ -412,11 +412,6 @@ html[data-loader-active] .reveal-dot {
   animation-play-state: running;
 }
 
-/* Carrusel: cada tarjeta se calcula y pinta aislada */
-.gallery-plane {
-  contain: layout paint;
-}
-
 /* Hasta que el script las coloca estarían todas apiladas en la esquina */
 @media (scripting: enabled) {
   #gallery-planes-layer:not([data-ready]) {
