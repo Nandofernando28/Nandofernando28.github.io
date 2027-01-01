@@ -40,9 +40,9 @@ function createProgram(gl: GL) {
   return prog;
 }
 
-/** Sin `space` (la escena 3D no arrancó) el efecto queda en el plano, como antes. */
-export function initStatementTrail({ reduceMotion, space }: { reduceMotion: boolean; space?: DepthSpace }): void {
-  if (reduceMotion) return; // Queda el texto del DOM
+export function initStatementTrail({ reduceMotion, space }: { reduceMotion: boolean; space: DepthSpace }): void {
+  // Queda el texto del DOM. Con colores forzados no hay habitación y un lienzo no respetaría los del usuario
+  if (reduceMotion || window.matchMedia('(forced-colors: active)').matches) return;
   const headingEl = byId('statement-heading', HTMLHeadingElement);
   const innerEl = byId('statement-text-inner', HTMLSpanElement);
   const canvas = byId('statement-trail-canvas', HTMLCanvasElement);
@@ -63,7 +63,7 @@ export function initStatementTrail({ reduceMotion, space }: { reduceMotion: bool
   const field = createTrailField(gl);
   const text = createStatementText(gl, { heading: headingEl, inner: innerEl, canvas });
 
-  const fragments = space ? createFragments(space) : null;
+  const fragments = createFragments(space);
 
   let aspectScaleY = 1.0;
   let canvasBounds = { left: 0, top: 0, width: 1, height: 1 };

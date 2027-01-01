@@ -1,11 +1,15 @@
-/* Profundidad de la portada. Solo actúa cuando el script marca <html data-depth>; sin él queda plana. */
-@media (scripting: none) {
-  .depth-control {
-    display: none;
-  }
-}
+/* Profundidad de la portada: la habitación y los cubos ya vienen en la página; scene.ts mueve el punto de vista. */
+.depth-page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* Lo que asome por los bordes no debe crear desplazamiento */
 
-[data-depth] {
+  /* Aproximadas hasta que `fitDepthRoom` las ajusta a la ventana. Los límites están en HomeView.astro */
+  --cell-x: clamp(var(--cell-min), 100vw / var(--cells-wide), var(--cell-max));
+  --cell-y: var(--cell-x);
+  --room-depth: calc(var(--cell-x) * var(--cells-deep));
+  --cube-min: 276px; /* Lado del cubo central cuando la página va apilada */
+  --eye: clamp(900px, 110vw, 2000px); /* Distancia en reposo: la misma cuenta que `restDistance` en scene.ts */
   --room-line: #625e5e;
   --panel: color-mix(in srgb, #262424 38%, transparent);
   /* Desenfocadas, las líneas de 2px de la pared se perderían: se realzan los tonos oscuros y se limita el brillo de los cubos */
@@ -13,18 +17,14 @@
 }
 
 /* ----- Una sola habitación detrás de toda la página ----- */
-.depth-page {
-  position: relative;
-  isolation: isolate;
-  overflow: clip; /* Lo que asome por los bordes no debe crear desplazamiento */
-}
-
 .depth-room {
   position: absolute;
   z-index: -1;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  perspective: var(--eye);
+  perspective-origin: 50vw 50svh;
 }
 
 /* Trozos de letra del titular: delante de las paredes, detrás de las cajas y de los cristales */
@@ -44,30 +44,26 @@
 
 /* ----- Barra superior y recuadros de la izquierda: cristal esmerilado delante de la habitación ----- */
 .depth-page > header,
-[data-depth] .rail-cell::before {
+.rail-cell::before {
   background-color: var(--panel);
   backdrop-filter: var(--panel-blur);
 }
 
-/* Las etiquetas grises deben leerse también con una caja amarilla detrás */
-[data-depth] .rail-cell {
-  --color-muted: #dedcdc;
+.rail-cell {
+  position: relative;
+  isolation: isolate;
+  --color-muted: #dedcdc; /* Las etiquetas grises deben leerse también con una caja amarilla detrás */
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-depth] {
+  .depth-page {
     --panel: var(--color-bg);
     --panel-blur: none;
   }
 }
 
-[data-depth] .rail-cell {
-  position: relative;
-  isolation: isolate;
-}
-
 /* Llega al borde de la ventana y a la línea vertical; apilado, ocupa todo el ancho */
-[data-depth] .rail-cell::before {
+.rail-cell::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -75,34 +71,26 @@
 }
 
 @media (min-width: 1024px) {
-  [data-depth] .rail-cell::before {
+  .rail-cell::before {
     right: calc(var(--gutter) * -1 - 1px);
     border-right: 1px solid var(--color-line);
   }
 
   /* Los cubos pasan por detrás */
-  [data-depth] #work .rail-cell {
+  #work .rail-cell {
     z-index: 1;
   }
 }
 
-[data-depth] #ascii-terminal-window {
-  background-color: var(--color-bg);
-}
-
 /* Los textos del titular quedan por delante de los cubos que asoman desde abajo */
-[data-depth] [data-home-line='divider'] {
+[data-home-line='divider'] {
   position: relative;
   z-index: 1;
 }
 
 @media (min-width: 1024px) {
   /* La línea horizontal solo separa los dos recuadros de la izquierda */
-  [data-depth] [data-home-line='divider'] {
-    border-bottom-color: transparent;
-  }
-
-  [data-depth] [data-home-line='divider']::after {
+  [data-home-line='divider']::after {
     content: '';
     position: absolute;
     bottom: calc(var(--rail-lift) - 1px);
@@ -165,33 +153,26 @@
 .depth-wall-bottom { top: 100%; }
 
 /* ----- Proyectos como cubos ----- */
-/* Sin recorte propio: los cubos asoman hacia el titular y pasan tras el recuadro izquierdo hasta el borde de la ventana */
-[data-depth] #gallery-bounds,
-[data-depth] #work .main-cell {
-  overflow: visible;
-}
-
-/* Apilado, justo encima están el contador y la animación ASCII: ahí no deben asomar. A los lados, sin recorte */
+/* Sin recorte: los cubos asoman hacia el titular y pasan tras el recuadro izquierdo hasta el borde de la ventana.
+   Apilado, justo encima están el contador y la animación ASCII: ahí no deben asomar. A los lados, sin recorte */
 @media (max-width: 1023px) {
-  [data-depth] #gallery-bounds {
+  #gallery-bounds {
     clip-path: inset(calc(var(--grid-pad) * -1) -100vw);
   }
 }
 
 /* La capa está en z = 0, delante de las caras laterales: no debe quedarse con sus clics */
-[data-depth] #gallery-planes-layer {
+#gallery-planes-layer {
   transform-style: preserve-3d;
+  perspective: var(--eye);
   pointer-events: none;
 }
 
-/* `contain: paint`, `overflow` y `filter` aplanan el 3D: el filtro se pasa a la cara frontal */
-[data-depth] .gallery-plane {
-  display: block;
-  padding: 0;
-  overflow: visible;
+/* `contain: paint`, `overflow` y `filter` aplanan el 3D: el filtro va en la cara frontal. `--side` lo escribe gallery.ts */
+.gallery-plane {
+  width: var(--side);
+  height: var(--side);
   contain: layout;
-  filter: none !important;
-  background: none !important;
   transform-style: preserve-3d;
   pointer-events: auto;
 }
@@ -289,32 +270,32 @@
 
 /* Hace sitio al interruptor: la línea entre los dos recuadros de la izquierda sube, sin mover la parte derecha */
 @media (min-width: 1024px) {
-  [data-depth] {
+  .depth-page {
     --rail-lift: clamp(56px, 270px - 44svh + 8vw, 84px);
   }
 
-  [data-depth] [data-home-line='divider'] .rail-cell {
+  [data-home-line='divider'] .rail-cell {
     height: calc(100% - var(--rail-lift));
   }
 
-  [data-depth] #work .rail-cell {
+  #work .rail-cell {
     height: calc(100% + var(--rail-lift));
     margin-top: calc(var(--rail-lift) * -1);
   }
 
   /* La sección de arriba queda por delante: no debe tapar los clics de la parte que sube */
-  [data-depth] [data-home-line='divider'],
-  [data-depth] [data-home-line='divider'] > .container-page {
+  [data-home-line='divider'],
+  [data-home-line='divider'] > .container-page {
     pointer-events: none;
   }
 
-  [data-depth] [data-home-line='divider'] :is(.rail-cell, .main-cell) {
+  [data-home-line='divider'] :is(.rail-cell, .main-cell) {
     pointer-events: auto;
   }
 }
 
 @media (min-width: 1024px) and (max-width: 1100px) {
-  [data-depth] {
+  .depth-page {
     --rail-lift: 100px;
   }
 }
@@ -347,6 +328,39 @@
 @media (forced-colors: active) {
   .depth-room,
   .depth-fragments,
+  .depth-face {
+    display: none;
+  }
+}
+
+/* Sin JavaScript no hay carrusel: los proyectos quedan en una fila que se desplaza, de frente y una sola vez */
+@media (scripting: none) {
+  .depth-control {
+    display: none;
+  }
+
+  #gallery-planes-layer {
+    display: flex;
+    gap: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    perspective: none;
+    pointer-events: auto;
+  }
+
+  #gallery-planes-layer::-webkit-scrollbar {
+    display: block;
+    height: 8px;
+  }
+
+  .gallery-plane {
+    --side: var(--cube-min);
+    position: relative;
+    flex: none;
+    touch-action: auto; /* Sin arrastre propio, el dedo desplaza la fila */
+  }
+
+  .gallery-plane[data-repeat],
   .depth-face {
     display: none;
   }

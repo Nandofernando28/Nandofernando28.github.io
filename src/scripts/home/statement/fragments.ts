@@ -1,6 +1,6 @@
 /**
  * El rastro del titular, con volumen. Por donde pasa el cursor, cada celda de la rejilla dibuja lo mismo
- * que el efecto plano (letra deformada, tinta y brillo) y además sale del plano: cuanto más rastro, más se
+ * que el titular (letra deformada, tinta y brillo) y además sale del plano: cuanto más rastro, más se
  * aleja, en una dirección al azar. Al apagarse el rastro vuelve a su sitio y el titular la recupera.
  */
 import type { DepthSpace } from '../depth/scene';
@@ -54,7 +54,7 @@ function overlay(className: string) {
   return canvas;
 }
 
-/** Devuelve null sin WebGL2: el titular conserva entonces su efecto en el plano. */
+/** Devuelve null sin WebGL2: el rastro queda entonces sobre las letras, sin trozos que salgan por la habitación. */
 export function createFragments(space: DepthSpace) {
   // Los que se alejan van detrás de las cajas; los que se acercan, delante de todo
   const back = overlay('depth-fragments');

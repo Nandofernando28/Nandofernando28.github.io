@@ -19,7 +19,7 @@ export interface Eye {
 export interface DepthSpace {
   room: HTMLElement;
   view(): { x: number; y: number; perspective: number };
-  size(): { width: number; height: number; depth: number };
+  size(): ReturnType<Window['fitDepthRoom']>;
 }
 
 const REST: Eye = { x: 0, y: 0, distance: 1 };
@@ -27,10 +27,8 @@ const FOLLOW_RATE = 16; // 1/s
 const TILT_PER_SPEED = 0.014; // Grados por px/s del carrusel
 const MAX_TILT = 20;
 const STATEMENT_Z = 24;
-const MIN_CELL = 56;
-const MAX_CELL = 110;
-const ROOM_CELLS_DEEP = 7;
 
+// La misma cuenta que `perspective` en depth.css
 const restDistance = () => Math.min(2000, Math.max(900, window.innerWidth * 1.1));
 
 /** Frena poco a poco al acercarse al límite, sin tope brusco. */
@@ -42,65 +40,16 @@ function required(selector: string, root: ParentNode = document): HTMLElement {
   return el;
 }
 
-function div(className: string): HTMLDivElement {
-  const el = document.createElement('div');
-  el.className = className;
-  return el;
-}
-
-/** Habitación única detrás de toda la página. */
-function addRoom(parent: HTMLElement): HTMLElement {
-  const room = div('depth-room');
-  room.setAttribute('aria-hidden', 'true');
-  for (const side of ['back', 'left', 'right', 'top', 'bottom']) room.append(div(`depth-wall depth-wall-${side}`));
-  parent.prepend(room);
-  return room;
-}
-
-/** Caras laterales de un bloque cuyo frente es el contenido que ya existe. */
-function addSides(block: HTMLElement, faces: string[]) {
-  for (const face of faces) {
-    const el = div(`depth-face depth-face-${face}`);
-    el.setAttribute('aria-hidden', 'true');
-    block.append(el);
-  }
-}
-
-/** Convierte una tarjeta en cubo sin cambiar su tamaño, posición ni eventos. */
-function createCube(card: HTMLElement) {
-  const cube = div('depth-cube');
-  const front = div('depth-cube-front');
-  front.append(...card.childNodes);
-  cube.append(front);
-  addSides(cube, ['left', 'right', 'top', 'bottom']);
-  cube.style.setProperty('--cube', card.style.backgroundColor);
-  card.append(cube);
-
-  return {
-    card,
-    cube,
-    /** El carrusel escribe tamaño y filtro en la tarjeta; aquí pasan al cubo. */
-    sync() {
-      cube.style.setProperty('--side', card.style.width);
-      front.style.filter = card.style.filter;
-      return Number(/translate3d\(([-\d.]+)px/.exec(card.style.transform)?.[1] ?? 0);
-    },
-  };
-}
-
 export function createDepthScene({ reduceMotion }: { reduceMotion: boolean }) {
   const statementCell = required('[data-home-line="column"]');
   const planesLayer = byId('gallery-planes-layer', HTMLDivElement);
-  const page = required('main').parentElement!;
-  page.classList.add('depth-page');
   const statement = byId('statement-stage', HTMLDivElement);
 
-  const room = addRoom(page);
-  const cubes = [...planesLayer.querySelectorAll<HTMLElement>('.gallery-plane')].map(createCube);
+  const room = byId('depth-room', HTMLDivElement);
+  const cards = [...planesLayer.querySelectorAll<HTMLElement>('.gallery-plane')];
 
   const stageEls = [room, statementCell, planesLayer];
-  stageEls.forEach((el) => el.classList.add('depth-stage'));
-  const roomSize = { width: 1, height: 1, depth: 1 };
+  let roomSize: ReturnType<Window['fitDepthRoom']>;
   let stages: { el: HTMLElement; left: number; top: number }[] = [];
 
   const eye: Eye = { ...REST };
@@ -128,18 +77,6 @@ export function createDepthScene({ reduceMotion }: { reduceMotion: boolean }) {
     });
   }
 
-  /** Cuadros casi cuadrados y siempre enteros: las líneas de una pared continúan en la siguiente. */
-  function fitGrid() {
-    const { width, height } = room.getBoundingClientRect();
-    const columns = Math.round(width / Math.min(MAX_CELL, Math.max(MIN_CELL, width / 10)));
-    const cellX = width / columns;
-    // En la página: los cubos usan las mismas medidas para apoyarse en la cuadrícula
-    page.style.setProperty('--cell-x', `${cellX}px`);
-    page.style.setProperty('--cell-y', `${height / Math.round(height / cellX)}px`);
-    page.style.setProperty('--room-depth', `${cellX * ROOM_CELLS_DEEP}px`);
-    Object.assign(roomSize, { width, height, depth: cellX * ROOM_CELLS_DEEP });
-  }
-
   /** El titular flota delante de la pantalla. La escala compensa la distancia: en reposo se ve como en la portada. */
   function placeStatement() {
     statement.style.transform = 'none';
@@ -152,7 +89,7 @@ export function createDepthScene({ reduceMotion }: { reduceMotion: boolean }) {
   }
 
   function measure() {
-    fitGrid();
+    roomSize = window.fitDepthRoom();
     placeStatement();
     measureStages();
     paint();
@@ -188,14 +125,15 @@ export function createDepthScene({ reduceMotion }: { reduceMotion: boolean }) {
     raf = requestAnimationFrame(frame);
   }
 
-  // El carrusel pinta en `style`: de ahí salen el lado del cubo, su filtro y la velocidad
-  let lefts = cubes.map((c) => c.sync());
+  // El carrusel pinta en `style`: de ahí sale la velocidad
+  const readLefts = () => cards.map((card) => Number(/translate3d\(([-\d.]+)px/.exec(card.style.transform)?.[1] ?? 0));
+  let lefts = readLefts();
   let lastSync = performance.now();
   new MutationObserver((records) => {
-    // sync() también escribe en `style`: solo cuentan los cambios de las tarjetas
+    // Dentro de cada tarjeta también cambia `style`: solo cuenta el de la propia tarjeta
     if (!records.some((r) => r.target.parentNode === planesLayer)) return;
     const now = performance.now();
-    const next = cubes.map((c) => c.sync());
+    const next = readLefts();
     const moves = next.map((left, i) => left - lefts[i]!).sort((a, b) => a - b);
     const elapsed = Math.max((now - lastSync) / 1000, 1 / 120);
     lefts = next;
@@ -228,7 +166,6 @@ export function createDepthScene({ reduceMotion }: { reduceMotion: boolean }) {
     { passive: true },
   );
   measure();
-  document.documentElement.dataset.depth = '';
 
   const space: DepthSpace = {
     room,
